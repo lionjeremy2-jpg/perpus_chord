@@ -1,0 +1,2662 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perpustakaan Chord Interaktif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+                    },
+                    colors: {
+                        studio: {
+                            950: '#070a13',
+                            900: '#0f1629',
+                            800: '#1a233b',
+                            700: '#2d3a5e'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #070a13;
+            color: #f8fafc;
+            background-image: radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.14), transparent 42%),
+                              radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.1), transparent 45%);
+        }
+        .chord-card.playing-card {
+            border-color: #f59e0b !important;
+            box-shadow: 0 0 24px -4px rgba(245, 158, 11, 0.55) !important;
+        }
+        .real-guitar-strings {
+            touch-action: none;
+        }
+        .guitar-string-row {
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .guitar-string-line {
+            transition: transform 90ms ease, box-shadow 120ms ease, background-color 120ms ease;
+        }
+        .guitar-string-row.plucked .guitar-string-line {
+            transform: scaleY(1.85) translateY(1px);
+            background-color: #fbbf24 !important;
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.85);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200 overflow-x-hidden">
+
+    <!-- HEADER APLIKASI -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-studio-950/95 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 space-y-2.5">
+            <!-- Baris 1: Brand, Tombol Nada Fret & Tombol Akun -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-cyan-500 to-amber-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight truncate">Perpustakaan Chord Interaktif</h1>
+                        <p class="text-[11px] text-slate-400 truncate">Gitar • Keyboard • Ukulele • Bass • Power &amp; Slash Chords</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="btnOpenFretNotesModal" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-xs font-bold text-cyan-300 flex items-center gap-1 transition-all" title="Lihat tabel nama nada setiap senar dan fret (0–22)">
+                        <span>🎸</span>
+                        <span>Nada Fret</span>
+                    </button>
+                    <button id="headerAccountBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white flex items-center gap-1.5 transition-all">
+                        <span id="headerAccountDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                        <span id="headerAccountLabel" class="max-w-[85px] sm:max-w-[140px] truncate">Masuk</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Baris 2: Navigasi Utama -->
+            <nav class="grid grid-cols-5 gap-1.5 sm:flex sm:items-center sm:gap-2">
+                <button id="btnViewCatalog" type="button" class="px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all bg-indigo-600 text-white shadow-sm text-center whitespace-nowrap">
+                    Katalog
+                </button>
+                <button id="btnViewPetikan" type="button" class="px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all text-slate-300 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-center whitespace-nowrap">
+                    Petikan
+                </button>
+                <button id="btnViewFavorites" type="button" class="px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all text-slate-300 bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-center gap-1 whitespace-nowrap">
+                    <span>Favorit</span>
+                    <span id="favBadgeCount" class="px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-extrabold">0</span>
+                </button>
+                <button id="btnViewSaved" type="button" class="px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all text-slate-300 bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-center gap-1 whitespace-nowrap">
+                    <span>Koleksi</span>
+                    <span id="savedBadgeCount" class="px-1.5 py-0.2 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-extrabold">0</span>
+                </button>
+                <button id="btnViewBuilder" type="button" class="px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all text-slate-300 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-center whitespace-nowrap">
+                    + Buat
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 space-y-4">
+
+        <!-- PANEL INSTRUMEN, NAMA NADA SENAR/FRET & KONTROL AUDIO -->
+        <section class="bg-slate-900/80 border border-slate-800/90 rounded-2xl p-3 sm:p-4 shadow-lg space-y-3">
+            <!-- Pilihan Instrumen -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" data-inst="guitar" class="inst-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
+                    <span>🎸</span><span>Gitar</span>
+                </button>
+                <button type="button" data-inst="piano" class="inst-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-white hover:bg-slate-800/70 border border-slate-800">
+                    <span>🎹</span><span>Keyboard</span>
+                </button>
+                <button type="button" data-inst="ukulele" class="inst-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-white hover:bg-slate-800/70 border border-slate-800">
+                    <span>🪕</span><span>Ukulele</span>
+                </button>
+                <button type="button" data-inst="bass" class="inst-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-white hover:bg-slate-800/70 border border-slate-800">
+                    <span>🎸</span><span>Bass</span>
+                </button>
+            </div>
+
+            <!-- Mode Suara, Tombol Nama Nada Senar & Fret, dan Stop -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center bg-slate-950/90 border border-slate-800 rounded-xl p-1 text-xs">
+                        <button type="button" id="pm-strum" data-pm="strum" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950 transition-all">Strum</button>
+                        <button type="button" id="pm-arpeggio" data-pm="arpeggio" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-bold text-slate-400 hover:text-white transition-all">Arpeggio</button>
+                        <button type="button" id="pm-block" data-pm="block" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-bold text-slate-400 hover:text-white transition-all">Bersamaan</button>
+                    </div>
+                    <button type="button" id="btnToggleNoteNames" class="px-3 py-2 rounded-xl border text-xs font-bold transition-all bg-slate-900 border-slate-700 text-slate-300 hover:text-white flex items-center gap-1.5" title="Tampilkan atau sembunyikan nama nada di setiap senar dan fret">
+                        <span>🎵</span>
+                        <span id="noteNamesLabel">Nama Nada: OFF</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mr-1">
+                        <span>Speed</span>
+                        <input type="range" id="tempoSlider" min="50" max="200" value="100" step="5" class="w-20 accent-cyan-400 h-1.5 bg-slate-800 rounded-lg cursor-pointer" title="Atur kecepatan pemutaran chord & petikan">
+                        <span id="tempoValueLabel" class="font-mono text-[11px] text-cyan-300 font-bold w-9 text-right">1.0x</span>
+                    </div>
+                    <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mr-1">
+                        <span>Vol</span>
+                        <input type="range" id="volumeSlider" min="0" max="100" value="75" class="w-20 accent-amber-400 h-1.5 bg-slate-800 rounded-lg cursor-pointer">
+                    </div>
+                    <button type="button" id="btnStopAudio" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold flex items-center gap-1.5 transition-all">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-rose-400 inline-block"></span>
+                        Stop
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW KATALOG / FAVORIT / KOLEKSI -->
+        <section id="catalogSection" class="space-y-4">
+            <!-- Bar Info Akun & Sinkronisasi -->
+            <div id="accountStatusBar" class="hidden bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="statusAvatar" class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-300 font-extrabold text-sm shrink-0">?</div>
+                    <div class="min-w-0">
+                        <div id="statusTitle" class="text-sm font-bold text-white truncate">Mode Lokal (Belum Masuk)</div>
+                        <div id="statusSubtitle" class="text-[11px] text-slate-400 truncate">Masuk agar chord favorit &amp; koleksi tersimpan di cloud.</div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btnSyncNow" class="hidden px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-xs font-semibold transition-all">↻ Sinkronkan</button>
+                    <button type="button" id="btnManageAccount" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all">Masuk / Daftar</button>
+                    <button type="button" id="btnClearAllChords" class="hidden px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition-all">Hapus Semua</button>
+                </div>
+            </div>
+
+            <!-- Panel Pencarian & Filter Root/Tipe -->
+            <div id="filterControlsPanel" class="bg-slate-900/80 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3 shadow-lg">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="relative flex-1 max-w-md">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+                        </svg>
+                        <input id="searchInput" type="text" placeholder="Cari chord... (misal: G5, G/B, D/F#, C/E, Am7)" class="w-full pl-10 pr-9 py-2 rounded-xl bg-slate-950/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400">
+                        <button type="button" id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-bold p-1">✕</button>
+                    </div>
+                    <div class="flex items-center justify-between sm:justify-end gap-3 text-xs">
+                        <span class="text-slate-400">Tuning: <strong id="tuningBadge" class="text-cyan-400 font-mono">E A D G B E</strong></span>
+                        <span id="resultCountBadge" class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-bold">0 Chord</span>
+                    </div>
+                </div>
+
+                <!-- Baris Filter Root -->
+                <div class="flex items-start gap-2">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider pt-1.5 w-11 shrink-0">Root</span>
+                    <div id="rootFilterBar" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- Baris Filter Tipe Chord -->
+                <div class="flex items-start gap-2">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider pt-1.5 w-11 shrink-0">Tipe</span>
+                    <div id="qualityFilterBar" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+
+            <!-- Grid Kartu Chord -->
+            <div id="chordGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></div>
+
+            <!-- Tombol Tampilkan Lebih Banyak -->
+            <div id="loadMoreWrapper" class="hidden flex justify-center pt-2">
+                <button type="button" id="btnLoadMore" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition-all">
+                    Tampilkan Lebih Banyak Chord
+                </button>
+            </div>
+        </section>
+
+        <!-- VIEW MODE PETIKAN (FRETBOARD 0–22 FRET INTERAKTIF) -->
+        <section id="petikanSection" class="hidden space-y-4">
+            <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-white">Mode Petikan — Fretboard Gitar (Fret 0 s/d 22)</h2>
+                        <p class="text-xs text-slate-400">Bagian paling ujung kiri adalah <strong class="text-amber-300">Fret 0</strong> (ujung senar / open string), lalu <strong class="text-cyan-300">Fret 1 s/d Fret 22</strong>. Ketuk langsung senar &amp; fret untuk memetik!</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btnTogglePetikanArticulation" class="px-3 py-2 rounded-xl border text-xs font-extrabold transition-all bg-cyan-500/15 border-cyan-500/40 text-cyan-300" title="Ganti artikulasi petikan: Normal / Slide / Hammer-Pull">
+                            🎸 Petik: Normal
+                        </button>
+                        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/90 border border-slate-800 text-xs">
+                            <label for="petikanSpeedSlider" class="text-slate-300 font-bold whitespace-nowrap">Kecepatan</label>
+                            <input type="range" id="petikanSpeedSlider" min="50" max="200" value="100" step="5" class="w-24 sm:w-28 accent-amber-400 h-1.5 bg-slate-800 rounded-lg cursor-pointer" title="Atur kecepatan play petikan">
+                            <span id="petikanSpeedValueLabel" class="font-mono text-[11px] text-amber-300 font-extrabold w-10 text-right">1.0x</span>
+                        </div>
+                        <button type="button" id="btnUndoPetikan" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition-all" title="Batalkan langkah petikan terakhir">
+                            ↩️ Undo
+                        </button>
+                        <button type="button" id="btnRedoPetikan" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition-all" title="Ulangi langkah petikan yang dibatalkan">
+                            ↪️ Redo
+                        </button>
+                        <button type="button" id="btnPlayPetikanSeq" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition-all">
+                            ▶ Mainkan Pola Petikan
+                        </button>
+                        <button type="button" id="btnClearPetikan" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition-all">
+                            Reset Pola
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Simpan Pola Petikan & Daftar Tersimpan -->
+                <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-3 space-y-2.5">
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="petikanSaveNameInput" type="text" placeholder="Nama pola petikan (misal: Intro Fingerpicking G)..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                        <button type="button" id="btnSavePetikan" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs font-extrabold transition-all shrink-0">
+                            💾 Simpan Petikan
+                        </button>
+                    </div>
+                    <div id="savedPetikanList" class="space-y-2"></div>
+                </div>
+
+                <!-- Pilihan Fret Aktif per Senar (0–22) ala Real Guitar -->
+                <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="text-slate-300">
+                        <span class="font-bold text-cyan-300">Fret Aktif Tiap Senar:</span>
+                        <span id="petikanActiveFretsSummary" class="font-mono text-amber-300 ml-1">S1:F0 • S2:F0 • S3:F0 • S4:F0 • S5:F0 • S6:F0</span>
+                    </div>
+                    <button type="button" id="btnResetPetikanFretsZero" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200">
+                        Semua ke Fret 0 (Open)
+                    </button>
+                </div>
+
+                <!-- Info Nada Terakhir Dipetik & Pola Petikan -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-950/75 border border-slate-800 rounded-xl p-3 text-xs">
+                    <div>
+                        <span class="text-slate-400 block text-[11px]">Nada Terakhir Dipetik</span>
+                        <strong id="petikanLastNote" class="text-base font-extrabold text-amber-400">— Ketuk Fret 0–22 —</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-[11px]">Posisi Senar &amp; Fret</span>
+                        <strong id="petikanLastPos" class="text-sm font-mono font-bold text-cyan-300">—</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-[11px]">Urutan Petikan Tersimpan</span>
+                        <strong id="petikanSequenceText" class="text-xs font-mono font-bold text-indigo-300 break-all">Belum ada pola</strong>
+                    </div>
+                </div>
+
+                <!-- Tata Letak Ala Real Guitar: Fretboard (Fret 0–22) + Pad Petik Senar -->
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-stretch">
+                    <!-- Kiri: Papan Fretboard 22 Fret + Fret 0 (Ujung Senar) -->
+                    <div class="xl:col-span-8 bg-slate-950/90 border border-slate-800 rounded-2xl p-3 sm:p-4 overflow-x-auto">
+                        <div class="flex items-center justify-between mb-2 text-[11px]">
+                            <span class="font-bold text-cyan-300">1. Tekan / Pilih Fret (Fret 0 Ujung s/d Fret 22)</span>
+                            <span class="text-slate-400">Ketuk fret untuk set posisi &amp; bunyikan</span>
+                        </div>
+                        <div id="petikanFretboardContainer" class="min-w-max"></div>
+                    </div>
+
+                    <!-- Kanan: Area Senar Petikan (Pluck / Strum Pad ala Real Guitar) -->
+                    <div class="xl:col-span-4 bg-gradient-to-b from-amber-950/30 via-slate-950/95 to-slate-950 border border-amber-500/30 rounded-2xl p-3 sm:p-4 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-extrabold text-amber-300">2. Area Petik Senar (Real Guitar)</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 font-bold">Tap / Geser</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mb-3">Geser jari melintasi senar untuk <strong class="text-amber-200">strumming</strong> atau ketuk satu senar untuk <strong class="text-cyan-200">memetik</strong> sesuai fret yang dipilih.</p>
+                            <div id="realGuitarStringPad" class="real-guitar-strings rounded-xl border border-slate-800 bg-slate-900/80 divide-y divide-slate-800/80 overflow-hidden"></div>
+                        </div>
+                        <div class="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                            <span>Senar atas = Senar 6 (E)</span>
+                            <span>Senar bawah = Senar 1 (e)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW BUAT CHORD SENDIRI -->
+        <section id="builderSection" class="hidden space-y-4">
+            <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-white">Buat Chord Sendiri</h2>
+                        <p class="text-xs text-slate-400">Ketuk fretboard atau tuts piano untuk menyusun posisi jari. Mendukung Kunci Balok (Barre), Power Chord (5) &amp; deteksi otomatis.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btnToggleBarreMode" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition-all bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400/60">
+                            🧱 Kunci Balok (Barre): OFF
+                        </button>
+                        <button type="button" id="btnClearBuilder" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700">
+                            Reset Posisi
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kontrol Kunci Balok (Barre Chord) -->
+                <div id="barreControlsPanel" class="hidden bg-amber-500/10 border border-amber-500/35 rounded-2xl p-3.5 sm:p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-xs font-extrabold text-amber-300 uppercase tracking-wider">Pengaturan Kunci Balok (Barre Chord)</div>
+                        <button type="button" id="btnApplyBarre" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition-all">
+                            Terapkan Balok
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div>
+                            <label for="barreFretSelect" class="block text-slate-300 font-semibold mb-1">Fret Balok Utama</label>
+                            <select id="barreFretSelect" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-amber-400">
+                                <option value="1">Fret 1</option>
+                                <option value="2">Fret 2</option>
+                                <option value="3" selected>Fret 3</option>
+                                <option value="4">Fret 4</option>
+                                <option value="5">Fret 5</option>
+                                <option value="6">Fret 6</option>
+                                <option value="7">Fret 7</option>
+                                <option value="8">Fret 8</option>
+                                <option value="9">Fret 9</option>
+                                <option value="10">Fret 10</option>
+                                <option value="11">Fret 11</option>
+                                <option value="12">Fret 12</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="barreStartString" class="block text-slate-300 font-semibold mb-1">Dari Senar (Bas ke Treble)</label>
+                            <select id="barreStartString" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-amber-400"></select>
+                        </div>
+                        <div>
+                            <label for="barreEndString" class="block text-slate-300 font-semibold mb-1">Sampai Senar</label>
+                            <select id="barreEndString" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-amber-400"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kanvas Interaktif -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3 sm:p-5 overflow-x-auto">
+                    <div id="builderCanvas" class="flex justify-center min-w-max mx-auto"></div>
+                </div>
+
+                <!-- Hasil Deteksi & Simpan -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-800">
+                    <div class="space-y-2">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Deteksi Chord Otomatis</div>
+                        <div id="builderDetectedName" class="text-2xl font-extrabold text-amber-400">— Pilih nada —</div>
+                        <div class="flex flex-wrap items-center gap-1.5" id="builderNotesBadges"></div>
+                    </div>
+                    <div class="space-y-2.5">
+                        <label for="builderNameInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Nama Chord Kustom (opsional)</label>
+                        <input id="builderNameInput" type="text" placeholder="Kosongkan untuk pakai nama otomatis..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                        <div class="flex gap-2">
+                            <button type="button" id="btnPlayBuilder" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition-all">
+                                ▶ Dengar Suara
+                            </button>
+                            <button type="button" id="btnSaveBuilder" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs font-extrabold transition-all">
+                                💾 Simpan ke Koleksi
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL TABEL NAMA NADA PER SENAR & FRET (0–22) -->
+    <div id="fretNotesModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="w-full max-w-5xl max-h-[88vh] bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-slate-800 shrink-0">
+                <div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-white">Tabel Nama Nada per Senar &amp; Fret (Fret 0 – 22)</h2>
+                    <p id="fretNotesModalSubtitle" class="text-[11px] text-slate-400">Fret 0 = ujung senar / open string • Ketuk sel mana pun untuk mendengar nadanya</p>
+                </div>
+                <button type="button" id="btnCloseFretNotesModal" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-bold">✕</button>
+            </div>
+            <div class="p-3 sm:p-5 overflow-auto flex-1">
+                <div id="fullFretNotesTableContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL AKUN & SINKRONISASI CLOUD -->
+    <div id="accountModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+                <div>
+                    <h2 class="text-base font-extrabold text-white">Akun &amp; Sinkronisasi Cloud</h2>
+                    <p class="text-[11px] text-slate-400">Simpan chord &amp; favorit lintas perangkat (JSONBin)</p>
+                </div>
+                <button type="button" id="btnCloseAccountModal" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm font-bold">✕</button>
+            </div>
+
+            <!-- Form Masuk / Daftar -->
+            <div id="accountAuthView" class="p-5 space-y-4">
+                <div class="grid grid-cols-2 bg-slate-950 p-1 rounded-xl border border-slate-800 gap-1">
+                    <button type="button" id="authTabLogin" class="py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-all">Masuk</button>
+                    <button type="button" id="authTabRegister" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all">Daftar Baru</button>
+                </div>
+
+                <div id="authNotice" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-semibold border"></div>
+
+                <form id="authForm" class="space-y-3">
+                    <div>
+                        <label for="authUsername" class="block text-[11px] font-semibold text-slate-300 mb-1">Username / Nama</label>
+                        <input id="authUsername" type="text" required autocomplete="username" placeholder="Masukkan username unik..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label for="authPassword" class="block text-[11px] font-semibold text-slate-300 mb-1">Password</label>
+                        <input id="authPassword" type="password" required autocomplete="current-password" placeholder="Minimal 4 karakter..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 text-white text-sm font-bold shadow-lg shadow-indigo-500/20 transition-all">
+                        Masuk ke Akun
+                    </button>
+                </form>
+            </div>
+
+            <!-- Profil Akun Aktif -->
+            <div id="accountProfileView" class="hidden p-5 space-y-4">
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 flex items-center gap-3">
+                    <div id="profileAvatar" class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white text-lg font-extrabold shrink-0">U</div>
+                    <div class="min-w-0">
+                        <div id="profileUsername" class="text-base font-extrabold text-white truncate">username</div>
+                        <div id="profileMeta" class="text-[11px] text-cyan-400 font-medium">0 chord • 0 favorit</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="btnProfileSync" class="py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-xs font-bold transition-all">↻ Sinkronkan</button>
+                    <button type="button" id="btnProfileLogout" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition-all">Keluar</button>
+                </div>
+
+                <div class="pt-3 border-t border-slate-800 space-y-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-rose-400">Zona Hapus Data</div>
+                    <button type="button" id="btnProfileDeleteChords" class="w-full py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-bold transition-all">
+                        🗑️ Hapus Semua Chord Koleksi
+                    </button>
+                    <button type="button" id="btnProfileDeleteAccount" class="w-full py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/50 text-rose-200 text-xs font-bold transition-all">
+                        ⚠️ Hapus Akun Permanen
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI KUSTOM -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-5 shadow-2xl space-y-4">
+            <div>
+                <h3 id="confirmTitle" class="text-base font-extrabold text-white">Konfirmasi</h3>
+                <p id="confirmMessage" class="text-xs text-slate-300 mt-1.5 leading-relaxed">Apakah Anda yakin?</p>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" id="confirmCancelBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">Batal</button>
+                <button type="button" id="confirmYesBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFIKASI TOAST -->
+    <div id="toast" class="fixed bottom-4 right-4 z-[70] transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="px-4 py-2.5 rounded-xl bg-slate-900 border border-indigo-500/50 text-xs sm:text-sm font-medium text-white shadow-2xl flex items-center gap-2">
+            <span id="toastIcon">✅</span>
+            <span id="toastMsg">Berhasil!</span>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        'use strict';
+
+        /* ==========================================================================
+         * 1. DATA TEORI MUSIK & INSTRUMEN (TERMASUK POWER CHORD 5 & SLASH CHORDS)
+         * ========================================================================== */
+        const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+        const CHORD_QUALITIES = [
+            { id: 'maj',   label: 'Mayor',     symbol: '',     intervals: [0, 4, 7] },
+            { id: 'min',   label: 'Minor',     symbol: 'm',    intervals: [0, 3, 7] },
+            { id: '5',     label: 'Power (5)', symbol: '5',    intervals: [0, 7, 12] },
+            { id: '7',     label: '7',         symbol: '7',    intervals: [0, 4, 7, 10] },
+            { id: 'maj7',  label: 'maj7',      symbol: 'maj7', intervals: [0, 4, 7, 11] },
+            { id: 'm7',    label: 'm7',        symbol: 'm7',   intervals: [0, 3, 7, 10] },
+            { id: 'sus2',  label: 'sus2',      symbol: 'sus2', intervals: [0, 2, 7] },
+            { id: 'sus4',  label: 'sus4',      symbol: 'sus4', intervals: [0, 5, 7] },
+            { id: 'dim',   label: 'dim',       symbol: 'dim',  intervals: [0, 3, 6] },
+            { id: 'aug',   label: 'aug',       symbol: 'aug',  intervals: [0, 4, 8] },
+            { id: 'add9',  label: 'add9',      symbol: 'add9', intervals: [0, 4, 7, 14] },
+            { id: '6',     label: '6',         symbol: '6',    intervals: [0, 4, 7, 9] },
+            { id: 'm6',    label: 'm6',        symbol: 'm6',   intervals: [0, 3, 7, 9] },
+            { id: '9',     label: '9',         symbol: '9',    intervals: [0, 4, 7, 10, 14] },
+            { id: 'm9',    label: 'm9',        symbol: 'm9',   intervals: [0, 3, 7, 10, 14] },
+            { id: 'slash', label: 'Slash (/)', symbol: '/',    intervals: [0, 4, 7], isFilterOnly: true }
+        ];
+
+        const SLASH_TEMPLATES = [
+            { baseQ: 'maj',  bassInterval: 4,  tag: 'Inversi 1' },
+            { baseQ: 'maj',  bassInterval: 7,  tag: 'Inversi 2' },
+            { baseQ: 'min',  bassInterval: 3,  tag: 'Min Inv 1' },
+            { baseQ: 'min',  bassInterval: 7,  tag: 'Min Inv 2' },
+            { baseQ: 'min',  bassInterval: 10, tag: 'Bass b7'   },
+            { baseQ: '7',    bassInterval: 4,  tag: 'Dom7 Inv1' },
+            { baseQ: 'maj7', bassInterval: 4,  tag: 'Maj7 Inv1' }
+        ];
+
+        const INSTRUMENTS = {
+            guitar:  { name: 'Gitar',            type: 'string', tuning: 'E A D G B E',     openMidi: [40, 45, 50, 55, 59, 64], strings: ['E', 'A', 'D', 'G', 'B', 'E'], voice: 'guitar' },
+            piano:   { name: 'Keyboard / Piano', type: 'piano',  tuning: '2 Oktaf (C4–B5)', openMidi: [],                       strings: [],                             voice: 'piano' },
+            ukulele: { name: 'Ukulele',          type: 'string', tuning: 'G C E A',         openMidi: [67, 60, 64, 69],         strings: ['G', 'C', 'E', 'A'],           voice: 'ukulele' },
+            bass:    { name: 'Bass',             type: 'string', tuning: 'E A D G',         openMidi: [28, 33, 38, 43],         strings: ['E', 'A', 'D', 'G'],           voice: 'bass' }
+        };
+
+        const CURATED = {
+            guitar: {
+                '0_maj':    [{ label: 'Open C', frets: [-1, 3, 2, 0, 1, 0], fingers: [0,3,2,0,1,0] }, { label: 'Barre 3', frets: [-1, 3, 5, 5, 5, 3], fingers: [0,1,2,3,4,1] }],
+                '0_min':    [{ label: 'Barre 3', frets: [-1, 3, 5, 5, 4, 3], fingers: [0,1,3,4,2,1] }],
+                '0_5':      [{ label: 'C5 Senar 5', frets: [-1, 3, 5, 5, -1, -1], fingers: [0,1,3,4,0,0] }, { label: 'C5 Fret 8', frets: [8, 10, 10, -1, -1, -1], fingers: [1,3,4,0,0,0] }],
+                '0_7':      [{ label: 'Open C7', frets: [-1, 3, 2, 3, 1, 0], fingers: [0,3,2,4,1,0] }],
+                '0_maj7':   [{ label: 'Open Cmaj7', frets: [-1, 3, 2, 0, 0, 0], fingers: [0,3,2,0,0,0] }],
+                '0_sus4':   [{ label: 'Open Csus4', frets: [-1, 3, 3, 0, 1, 1], fingers: [0,3,4,0,1,1] }],
+                '0_add9':   [{ label: 'Open Cadd9', frets: [-1, 3, 2, 0, 3, 0], fingers: [0,2,1,0,3,0] }],
+                '0_maj_4':  [{ label: 'Open C/E', frets: [0, 3, 2, 0, 1, 0], fingers: [0,3,2,0,1,0] }],
+                '0_maj_7':  [{ label: 'Open C/G', frets: [3, 3, 2, 0, 1, 0], fingers: [3,4,2,0,1,0] }],
+                '0_maj7_4': [{ label: 'Open Cmaj7/E', frets: [0, 3, 2, 0, 0, 0], fingers: [0,3,2,0,0,0] }],
+                '2_maj':    [{ label: 'Open D', frets: [-1, -1, 0, 2, 3, 2], fingers: [0,0,0,1,3,2] }],
+                '2_min':    [{ label: 'Open Dm', frets: [-1, -1, 0, 2, 3, 1], fingers: [0,0,0,2,3,1] }],
+                '2_5':      [{ label: 'D5 Senar 5', frets: [-1, 5, 7, 7, -1, -1], fingers: [0,1,3,4,0,0] }, { label: 'D5 Open D', frets: [-1, -1, 0, 2, 3, -1], fingers: [0,0,0,1,2,0] }],
+                '2_maj_4':  [{ label: 'Open D/F#', frets: [2, 0, 0, 2, 3, 2], fingers: [1,0,0,2,4,3] }],
+                '2_maj_7':  [{ label: 'Open D/A', frets: [-1, 0, 0, 2, 3, 2], fingers: [0,0,0,1,3,2] }],
+                '4_maj':    [{ label: 'Open E', frets: [0, 2, 2, 1, 0, 0], fingers: [0,2,3,1,0,0] }],
+                '4_min':    [{ label: 'Open Em', frets: [0, 2, 2, 0, 0, 0], fingers: [0,2,3,0,0,0] }],
+                '4_5':      [{ label: 'E5 Open', frets: [0, 2, 2, -1, -1, -1], fingers: [0,1,2,0,0,0] }, { label: 'E5 Fret 7', frets: [-1, 7, 9, 9, -1, -1], fingers: [0,1,3,4,0,0] }],
+                '4_maj_4':  [{ label: 'Open E/G#', frets: [4, 2, 2, 1, 0, 0], fingers: [4,2,3,1,0,0] }],
+                '5_maj':    [{ label: 'Barre 1', frets: [1, 3, 3, 2, 1, 1], fingers: [1,3,4,2,1,1] }],
+                '5_5':      [{ label: 'F5 Senar 6', frets: [1, 3, 3, -1, -1, -1], fingers: [1,3,4,0,0,0] }, { label: 'F5 Senar 5', frets: [-1, 8, 10, 10, -1, -1], fingers: [0,1,3,4,0,0] }],
+                '5_maj_4':  [{ label: 'Open F/A', frets: [-1, 0, 3, 2, 1, 1], fingers: [0,0,3,2,1,1] }],
+                '5_maj_7':  [{ label: 'Open F/C', frets: [-1, 3, 3, 2, 1, 1], fingers: [0,3,4,2,1,1] }],
+                '7_maj':    [{ label: 'Open G', frets: [3, 2, 0, 0, 0, 3], fingers: [2,1,0,0,0,3] }],
+                '7_5':      [{ label: 'G5 Senar 6', frets: [3, 5, 5, -1, -1, -1], fingers: [1,3,4,0,0,0] }, { label: 'G5 Open G', frets: [3, 2, 0, 0, 3, 3], fingers: [2,1,0,0,3,4] }],
+                '7_maj_4':  [{ label: 'Open G/B', frets: [-1, 2, 0, 0, 3, 3], fingers: [0,1,0,0,3,4] }, { label: 'Alt G/B', frets: [-1, 2, 0, 0, 0, 3], fingers: [0,1,0,0,0,3] }],
+                '7_7_4':    [{ label: 'Open G7/B', frets: [-1, 2, 0, 0, 0, 1], fingers: [0,2,0,0,0,1] }],
+                '9_maj':    [{ label: 'Open A', frets: [-1, 0, 2, 2, 2, 0], fingers: [0,0,1,2,3,0] }],
+                '9_min':    [{ label: 'Open Am', frets: [-1, 0, 2, 2, 1, 0], fingers: [0,0,2,3,1,0] }],
+                '9_5':      [{ label: 'A5 Open', frets: [-1, 0, 2, 2, -1, -1], fingers: [0,0,1,2,0,0] }, { label: 'A5 Senar 6', frets: [5, 7, 7, -1, -1, -1], fingers: [1,3,4,0,0,0] }],
+                '9_maj_4':  [{ label: 'Open A/C#', frets: [-1, 4, 2, 2, 2, 0], fingers: [0,4,1,1,1,0] }],
+                '9_min_10': [{ label: 'Open Am/G', frets: [3, 0, 2, 2, 1, 0], fingers: [3,0,2,3,1,0] }],
+                '11_5':     [{ label: 'B5 Senar 5', frets: [-1, 2, 4, 4, -1, -1], fingers: [0,1,3,4,0,0] }, { label: 'B5 Senar 6', frets: [7, 9, 9, -1, -1, -1], fingers: [1,3,4,0,0,0] }],
+                '11_maj_4': [{ label: 'B/D#', frets: [-1, -1, 1, 4, 4, 2], fingers: [0,0,1,3,4,2] }]
+            },
+            ukulele: {
+                '0_maj':  [{ label: 'Open C', frets: [0, 0, 0, 3], fingers: [0,0,0,3] }],
+                '0_min':  [{ label: 'Open Cm', frets: [0, 3, 3, 3], fingers: [0,1,2,3] }],
+                '0_5':    [{ label: 'C5', frets: [0, 0, 3, 3], fingers: [0,0,1,2] }],
+                '5_maj':  [{ label: 'Open F', frets: [2, 0, 1, 0], fingers: [2,0,1,0] }],
+                '7_maj':  [{ label: 'Open G', frets: [0, 2, 3, 2], fingers: [0,1,3,2] }],
+                '9_min':  [{ label: 'Open Am', frets: [2, 0, 0, 0], fingers: [2,0,0,0] }]
+            }
+        };
+
+        /* ==========================================================================
+         * 2. STATE APLIKASI & KONFIGURASI JSONBIN
+         * ========================================================================== */
+        const JSONBIN_ENDPOINT   = 'https://api.jsonbin.io/v3/b/6b26282d1b791d55a1fe6455';
+        const JSONBIN_MASTER_KEY = '$2a$10$qETNVkzeaywtWOqfGmC5Ju/ifEvFCUN2NV.bUKPwI5YlPeSBjM.IS';
+        const STORAGE_KEY_CHORDS = 'chord_lib_saved_v7';
+        const STORAGE_KEY_FAVS   = 'chord_lib_favs_v7';
+        const STORAGE_KEY_USER   = 'chord_lib_user_v7';
+        const STORAGE_KEY_PETIKAN = 'chord_lib_petikan_v7';
+
+        const state = {
+            view: 'catalog',
+            instrument: 'guitar',
+            rootFilter: '0',
+            qualityFilter: 'all',
+            searchQuery: '',
+            playMode: 'strum',
+            volume: 0.75,
+            tempoMultiplier: 1.0,
+            showNoteNames: false,
+            displayLimit: 24,
+            cardVoicingIdx: {},
+            builderFrets: [-1, 3, 2, 0, 1, 0],
+            builderPianoNotes: [60, 64, 67],
+            barreMode: false,
+            barreFret: 3,
+            barreStartStr: 1,
+            barreEndStr: 5,
+            petikanSteps: [],
+            petikanUndoStack: [],
+            petikanRedoStack: [],
+            savedPetikan: [],
+            petikanActiveCell: null,
+            petikanArticulation: 'normal', // 'normal' | 'slide' | 'legato'
+            petikanLastMidiByString: {},
+            petikanSelectedFrets: [0, 0, 0, 0, 0, 0],
+            petikanPluckedString: null,
+            savedChords: [],
+            favoriteKeys: [],
+            currentUser: null,
+            authMode: 'login'
+        };
+
+        try {
+            const rawC = localStorage.getItem(STORAGE_KEY_CHORDS);
+            if (rawC) state.savedChords = JSON.parse(rawC);
+            const rawF = localStorage.getItem(STORAGE_KEY_FAVS);
+            if (rawF) state.favoriteKeys = JSON.parse(rawF);
+            const rawU = localStorage.getItem(STORAGE_KEY_USER);
+            if (rawU) state.currentUser = JSON.parse(rawU);
+            const rawP = localStorage.getItem(STORAGE_KEY_PETIKAN);
+            if (rawP) state.savedPetikan = JSON.parse(rawP);
+        } catch (e) {}
+
+        function getQuality(id) {
+            return CHORD_QUALITIES.find(q => q.id === id) || CHORD_QUALITIES[0];
+        }
+
+        function getChordPcs(rootIdx, qualityId) {
+            const q = getQuality(qualityId);
+            return [...new Set(q.intervals.map(i => (rootIdx + i) % 12))];
+        }
+
+        function persistLocalData() {
+            try {
+                localStorage.setItem(STORAGE_KEY_CHORDS, JSON.stringify(state.savedChords));
+                localStorage.setItem(STORAGE_KEY_FAVS, JSON.stringify(state.favoriteKeys));
+                localStorage.setItem(STORAGE_KEY_PETIKAN, JSON.stringify(state.savedPetikan));
+                if (state.currentUser) {
+                    localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(state.currentUser));
+                } else {
+                    localStorage.removeItem(STORAGE_KEY_USER);
+                }
+            } catch (e) {}
+        }
+
+        function clonePetikanSteps(steps) {
+            return Array.isArray(steps) ? steps.map(s => ({ ...s })) : [];
+        }
+
+        function pushPetikanUndoSnapshot() {
+            state.petikanUndoStack.push(clonePetikanSteps(state.petikanSteps));
+            if (state.petikanUndoStack.length > 50) state.petikanUndoStack.shift();
+            state.petikanRedoStack = [];
+        }
+
+        function undoPetikan() {
+            if (!state.petikanUndoStack.length) {
+                return showToast('Tidak ada langkah petikan untuk di-Undo.', '⚠️');
+            }
+            stopAllAudio();
+            state.petikanRedoStack.push(clonePetikanSteps(state.petikanSteps));
+            state.petikanSteps = state.petikanUndoStack.pop();
+            state.petikanActiveCell = null;
+            const last = state.petikanSteps[state.petikanSteps.length - 1];
+            document.getElementById('petikanLastNote').textContent = last ? last.note : '— Ketuk Fret 0–22 —';
+            document.getElementById('petikanLastPos').textContent = last
+                ? `${last.strLabel} • ${last.fret === 0 ? 'Fret 0 (Ujung)' : 'Fret ' + last.fret}`
+                : '—';
+            updatePetikanInfoUI();
+            renderPetikanFretboard();
+            showToast('Undo petikan berhasil.', '↩️');
+        }
+
+        function redoPetikan() {
+            if (!state.petikanRedoStack.length) {
+                return showToast('Tidak ada langkah petikan untuk di-Redo.', '⚠️');
+            }
+            stopAllAudio();
+            state.petikanUndoStack.push(clonePetikanSteps(state.petikanSteps));
+            state.petikanSteps = state.petikanRedoStack.pop();
+            state.petikanActiveCell = null;
+            const last = state.petikanSteps[state.petikanSteps.length - 1];
+            if (last) {
+                document.getElementById('petikanLastNote').textContent = last.note;
+                document.getElementById('petikanLastPos').textContent = `${last.strLabel} • ${last.fret === 0 ? 'Fret 0 (Ujung)' : 'Fret ' + last.fret}`;
+            }
+            updatePetikanInfoUI();
+            renderPetikanFretboard();
+            showToast('Redo petikan berhasil.', '↪️');
+        }
+
+        function playPetikanStepsList(steps) {
+            if (!steps || !steps.length) {
+                return showToast('Pola petikan kosong!', '⚠️');
+            }
+            stopAllAudio();
+            const voice = (INSTRUMENTS[state.instrument] && INSTRUMENTS[state.instrument].type === 'string')
+                ? INSTRUMENTS[state.instrument].voice
+                : 'guitar';
+            let accSec = 0;
+            const prevByStr = {};
+
+            steps.forEach((step, idx) => {
+                const startSec = accSec;
+                const delayMs = Math.round(startSec * 1000);
+                const prevMidi = prevByStr[step.strIdx] ?? null;
+                const art = step.articulation || state.petikanArticulation || 'normal';
+
+                playTone(step.midi, voice, startSec, {
+                    articulation: art,
+                    prevMidi,
+                    velocity: 0.96
+                });
+                prevByStr[step.strIdx] = step.midi;
+
+                scheduledTimers.push(setTimeout(() => {
+                    state.petikanActiveCell = `${step.strIdx}:${step.fret}`;
+                    document.getElementById('petikanLastNote').textContent = step.note;
+                    document.getElementById('petikanLastPos').textContent = `${step.strLabel} • ${step.fret === 0 ? 'Fret 0 (Ujung)' : 'Fret ' + step.fret}`;
+                    renderPetikanFretboard();
+                }, delayMs));
+
+                const stepGap = art === 'legato' ? 0.17 : (art === 'slide' ? 0.25 : 0.22);
+                accSec += (stepGap + (idx % 2 === 0 ? 0.01 : -0.008)) / state.tempoMultiplier;
+            });
+
+            scheduledTimers.push(setTimeout(() => {
+                state.petikanActiveCell = null;
+                renderPetikanFretboard();
+            }, Math.round(accSec * 1000) + 260));
+        }
+
+        function renderSavedPetikanList() {
+            const listEl = document.getElementById('savedPetikanList');
+            if (!listEl) return;
+            if (!state.savedPetikan.length) {
+                listEl.innerHTML = `<div class="text-xs text-slate-500 italic py-2">Belum ada petikan tersimpan. Susun petikan di fretboard atau area senar lalu klik "Simpan Petikan".</div>`;
+                return;
+            }
+            listEl.innerHTML = state.savedPetikan.map(item => {
+                const preview = (item.steps || []).map(s => `${s.note}(S${s.strIdx + 1}:F${s.fret})`).join(' → ');
+                return `<div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-extrabold text-white truncate">${item.name}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-bold">${(item.steps || []).length} nada</span>
+                        </div>
+                        <p class="text-[11px] font-mono text-cyan-300 truncate mt-0.5">${preview}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-play-saved-petikan="${item.id}" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition-all">▶ Putar</button>
+                        <button type="button" data-load-saved-petikan="${item.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition-all">Muat</button>
+                        <button type="button" data-delete-saved-petikan="${item.id}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold transition-all">✕</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function saveCurrentPetikan() {
+            if (!state.petikanSteps.length) {
+                return showToast('Ketuk senar/fret dulu untuk membuat petikan sebelum menyimpan!', '⚠️');
+            }
+            const nameInput = document.getElementById('petikanSaveNameInput');
+            const rawName = nameInput ? nameInput.value.trim() : '';
+            const defaultName = `Petikan #${state.savedPetikan.length + 1} (${state.petikanSteps.slice(0, 3).map(s => s.note).join('-')})`;
+            const name = rawName || defaultName;
+
+            const recordItem = {
+                id: Date.now().toString(),
+                name,
+                instrument: state.instrument,
+                steps: clonePetikanSteps(state.petikanSteps),
+                createdAt: new Date().toISOString()
+            };
+
+            state.savedPetikan.unshift(recordItem);
+            if (nameInput) nameInput.value = '';
+            persistLocalData();
+            renderSavedPetikanList();
+
+            if (state.currentUser) {
+                const ok = await pushUserDataToCloud();
+                showToast(ok ? `"${name}" tersimpan di Akun Cloud!` : `"${name}" tersimpan lokal.`, ok ? '☁️' : '💾');
+            } else {
+                showToast(`"${name}" tersimpan!`, '💾');
+            }
+        }
+
+        async function deleteSavedPetikan(id) {
+            state.savedPetikan = state.savedPetikan.filter(p => p.id !== id);
+            persistLocalData();
+            renderSavedPetikanList();
+            if (state.currentUser) {
+                await pushUserDataToCloud();
+            }
+            showToast('Petikan tersimpan dihapus.', '🗑️');
+        }
+
+        /* ==========================================================================
+         * 3. MESIN SUARA WEB AUDIO API
+         * ========================================================================== */
+        let audioCtx = null;
+        let activeNodes = [];
+        let scheduledTimers = [];
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AC();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function stopAllAudio() {
+            scheduledTimers.forEach(t => clearTimeout(t));
+            scheduledTimers = [];
+            activeNodes.forEach(n => {
+                try { n.stop(); n.disconnect(); } catch (e) {}
+            });
+            activeNodes = [];
+            document.querySelectorAll('.playing-card').forEach(el => el.classList.remove('playing-card'));
+        }
+
+        function midiToFreq(midi) {
+            return 440 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        function createPickNoiseBuffer(ctx, durationSec = 0.035) {
+            const sampleRate = ctx.sampleRate;
+            const length = Math.max(1, Math.floor(sampleRate * durationSec));
+            const buffer = ctx.createBuffer(1, length, sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < length; i++) {
+                const env = Math.pow(1 - i / length, 2.4);
+                data[i] = (Math.random() * 2 - 1) * env;
+            }
+            return buffer;
+        }
+
+        let sharedPickNoiseBuffer = null;
+
+        function playTone(midi, voice = 'guitar', delaySec = 0, options = {}) {
+            try {
+                ensureAudio();
+                if (!sharedPickNoiseBuffer) {
+                    sharedPickNoiseBuffer = createPickNoiseBuffer(audioCtx, 0.032);
+                }
+
+                const now = audioCtx.currentTime + delaySec;
+                const humanizePitch = (Math.random() - 0.5) * 0.06; // +-3 cent alami
+                const freq = midiToFreq(midi + humanizePitch);
+                const velocity = Math.min(1.15, Math.max(0.35, options.velocity ?? (0.92 + (Math.random() - 0.5) * 0.14)));
+                const articulation = options.articulation || 'normal';
+                const prevMidi = options.prevMidi ?? null;
+
+                const master = audioCtx.createGain();
+                master.gain.setValueAtTime(Math.max(0.0001, state.volume * 0.42 * velocity), now);
+                master.connect(audioCtx.destination);
+
+                if (voice === 'guitar') {
+                    // 1. Senar utama + harmoni oktaf & kelima halus ala senar gitar berbalut (wound/plain)
+                    const oscFundamental = audioCtx.createOscillator();
+                    const oscHarmonic2 = audioCtx.createOscillator();
+                    const oscBody = audioCtx.createOscillator();
+
+                    oscFundamental.type = 'sawtooth';
+                    oscHarmonic2.type = 'triangle';
+                    oscBody.type = 'sine';
+
+                    const startFreq = (articulation === 'slide' && prevMidi !== null)
+                        ? midiToFreq(prevMidi)
+                        : (articulation === 'legato' && prevMidi !== null ? freq * 0.992 : freq);
+
+                    oscFundamental.frequency.setValueAtTime(startFreq, now);
+                    oscHarmonic2.frequency.setValueAtTime(startFreq * 2, now);
+                    oscBody.frequency.setValueAtTime(startFreq, now);
+
+                    if (articulation === 'slide' && prevMidi !== null) {
+                        oscFundamental.frequency.exponentialRampToValueAtTime(freq, now + 0.095);
+                        oscHarmonic2.frequency.exponentialRampToValueAtTime(freq * 2, now + 0.095);
+                        oscBody.frequency.exponentialRampToValueAtTime(freq, now + 0.095);
+                    } else if (articulation === 'legato' && prevMidi !== null) {
+                        oscFundamental.frequency.exponentialRampToValueAtTime(freq, now + 0.045);
+                        oscHarmonic2.frequency.exponentialRampToValueAtTime(freq * 2, now + 0.045);
+                        oscBody.frequency.exponentialRampToValueAtTime(freq, now + 0.045);
+                    }
+
+                    // 2. Filter pluck: bright saat petikan, lalu meluruh hangat seperti senar bergetar
+                    const pluckFilter = audioCtx.createBiquadFilter();
+                    pluckFilter.type = 'lowpass';
+                    const peakCutoff = articulation === 'legato'
+                        ? Math.min(4200, freq * 5.2)
+                        : Math.min(5400, freq * 7.5);
+                    pluckFilter.frequency.setValueAtTime(peakCutoff, now);
+                    pluckFilter.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.45), now + 0.42);
+                    pluckFilter.frequency.exponentialRampToValueAtTime(Math.max(160, freq * 1.05), now + 1.65);
+                    pluckFilter.Q.setValueAtTime(1.6, now);
+
+                    // Resonansi bodi gitar hangat di area rendah-tengah
+                    const bodyPeak = audioCtx.createBiquadFilter();
+                    bodyPeak.type = 'peaking';
+                    bodyPeak.frequency.setValueAtTime(195, now);
+                    bodyPeak.Q.setValueAtTime(2.2, now);
+                    bodyPeak.gain.setValueAtTime(3.5, now);
+
+                    const envMain = audioCtx.createGain();
+                    const attackTime = articulation === 'legato' ? 0.018 : 0.005;
+                    envMain.gain.setValueAtTime(0.0001, now);
+                    envMain.gain.linearRampToValueAtTime(0.85, now + attackTime);
+                    envMain.gain.exponentialRampToValueAtTime(0.32, now + 0.24);
+                    envMain.gain.exponentialRampToValueAtTime(0.0008, now + 1.85);
+
+                    const envHarm2 = audioCtx.createGain();
+                    envHarm2.gain.setValueAtTime(0.0001, now);
+                    envHarm2.gain.linearRampToValueAtTime(0.24, now + attackTime);
+                    envHarm2.gain.exponentialRampToValueAtTime(0.0005, now + 0.75);
+
+                    const envBody = audioCtx.createGain();
+                    envBody.gain.setValueAtTime(0.0001, now);
+                    envBody.gain.linearRampToValueAtTime(0.45, now + 0.015);
+                    envBody.gain.exponentialRampToValueAtTime(0.0008, now + 1.4);
+
+                    oscFundamental.connect(envMain);
+                    oscHarmonic2.connect(envHarm2);
+                    oscBody.connect(envBody);
+
+                    envMain.connect(pluckFilter);
+                    envHarm2.connect(pluckFilter);
+                    pluckFilter.connect(bodyPeak);
+                    envBody.connect(bodyPeak);
+                    bodyPeak.connect(master);
+
+                    // 3. Suara gesekan pick / kuku / jari saat memetik senar (kecuali legato murni)
+                    if (articulation !== 'legato') {
+                        const pickSrc = audioCtx.createBufferSource();
+                        pickSrc.buffer = sharedPickNoiseBuffer;
+                        const pickFilter = audioCtx.createBiquadFilter();
+                        pickFilter.type = 'bandpass';
+                        pickFilter.frequency.setValueAtTime(articulation === 'slide' ? 1650 : 2400, now);
+                        pickFilter.Q.setValueAtTime(1.4, now);
+                        const pickGain = audioCtx.createGain();
+                        pickGain.gain.setValueAtTime(articulation === 'slide' ? 0.22 : 0.38, now);
+                        pickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+                        pickSrc.connect(pickFilter);
+                        pickFilter.connect(pickGain);
+                        pickGain.connect(master);
+                        pickSrc.start(now);
+                        activeNodes.push(pickSrc);
+                    }
+
+                    const stopAt = now + 1.9;
+                    oscFundamental.start(now);
+                    oscHarmonic2.start(now);
+                    oscBody.start(now);
+                    oscFundamental.stop(stopAt);
+                    oscHarmonic2.stop(stopAt);
+                    oscBody.stop(stopAt);
+                    activeNodes.push(oscFundamental, oscHarmonic2, oscBody);
+                } else if (voice === 'ukulele') {
+                    const o1 = audioCtx.createOscillator();
+                    const o2 = audioCtx.createOscillator();
+                    const filter = audioCtx.createBiquadFilter();
+                    const env = audioCtx.createGain();
+                    o1.type = 'triangle';
+                    o2.type = 'sine';
+                    o1.frequency.setValueAtTime(freq, now);
+                    o2.frequency.setValueAtTime(freq * 2, now);
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(4200, now);
+                    filter.frequency.exponentialRampToValueAtTime(1100, now + 0.45);
+                    env.gain.setValueAtTime(0.001, now);
+                    env.gain.linearRampToValueAtTime(0.92, now + 0.006);
+                    env.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+
+                    const hGain = audioCtx.createGain();
+                    hGain.gain.setValueAtTime(0.18, now);
+                    hGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.28);
+
+                    o1.connect(filter);
+                    o2.connect(hGain);
+                    hGain.connect(filter);
+                    filter.connect(env);
+                    env.connect(master);
+
+                    o1.start(now); o2.start(now);
+                    o1.stop(now + 1.1); o2.stop(now + 1.1);
+                    activeNodes.push(o1, o2);
+                } else if (voice === 'bass') {
+                    const o1 = audioCtx.createOscillator();
+                    const o2 = audioCtx.createOscillator();
+                    const filter = audioCtx.createBiquadFilter();
+                    const env = audioCtx.createGain();
+                    o1.type = 'sawtooth';
+                    o2.type = 'sine';
+                    o1.frequency.setValueAtTime(freq, now);
+                    o2.frequency.setValueAtTime(freq, now);
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(760, now);
+                    filter.frequency.exponentialRampToValueAtTime(160, now + 0.72);
+                    env.gain.setValueAtTime(0.001, now);
+                    env.gain.linearRampToValueAtTime(1.0, now + 0.01);
+                    env.gain.exponentialRampToValueAtTime(0.001, now + 1.55);
+
+                    const subGain = audioCtx.createGain();
+                    subGain.gain.setValueAtTime(0.65, now);
+                    subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.6);
+
+                    o1.connect(filter);
+                    filter.connect(env);
+                    o2.connect(subGain);
+                    env.connect(master);
+                    subGain.connect(master);
+
+                    o1.start(now); o2.start(now);
+                    o1.stop(now + 1.62); o2.stop(now + 1.62);
+                    activeNodes.push(o1, o2);
+                } else {
+                    const o1 = audioCtx.createOscillator();
+                    const o2 = audioCtx.createOscillator();
+                    const env1 = audioCtx.createGain();
+                    const env2 = audioCtx.createGain();
+                    o1.type = 'sine'; o2.type = 'triangle';
+                    o1.frequency.setValueAtTime(freq, now);
+                    o2.frequency.setValueAtTime(freq * 2, now);
+                    env1.gain.setValueAtTime(0.001, now);
+                    env1.gain.linearRampToValueAtTime(0.8, now + 0.014);
+                    env1.gain.exponentialRampToValueAtTime(0.001, now + 1.9);
+                    env2.gain.setValueAtTime(0.001, now);
+                    env2.gain.linearRampToValueAtTime(0.2, now + 0.01);
+                    env2.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                    o1.connect(env1); o2.connect(env2); env1.connect(master); env2.connect(master);
+                    o1.start(now); o2.start(now); o1.stop(now + 1.95); o2.stop(now + 0.5);
+                    activeNodes.push(o1, o2);
+                }
+            } catch (e) {}
+        }
+
+        function playMidisWithMode(midis, voice, cardId = null) {
+            if (!midis || !midis.length) return;
+            stopAllAudio();
+            if (cardId) {
+                const el = document.getElementById(cardId);
+                if (el) {
+                    el.classList.add('playing-card');
+                    scheduledTimers.push(setTimeout(() => el.classList.remove('playing-card'), 1200));
+                }
+            }
+            if (state.playMode === 'block') {
+                midis.forEach((m, i) => {
+                    const vel = 0.85 + Math.min(0.2, i * 0.03);
+                    playTone(m, voice, 0, { velocity: vel });
+                });
+            } else if (state.playMode === 'arpeggio') {
+                let accDelay = 0;
+                midis.forEach((m, i) => {
+                    playTone(m, voice, accDelay, { velocity: 0.92 + (Math.random() - 0.5) * 0.1 });
+                    accDelay += (0.175 + (Math.random() - 0.5) * 0.02) / state.tempoMultiplier;
+                });
+            } else {
+                // Strum gitar sungguhan: jeda antar senar sedikit melambat di senar-senar tinggi seperti sapuan pick/jari
+                let accDelay = 0;
+                midis.forEach((m, i) => {
+                    playTone(m, voice, accDelay, { velocity: 0.95 - i * 0.03 });
+                    accDelay += (0.028 + i * 0.004) / state.tempoMultiplier;
+                });
+            }
+        }
+
+        function playPetikanSequence() {
+            if (!state.petikanSteps.length) {
+                return showToast('Ketuk nada di fretboard 0–22 dulu untuk membuat pola petikan!', '⚠️');
+            }
+            playPetikanStepsList(state.petikanSteps);
+        }
+
+        function openFretNotesModal() {
+            const inst = state.instrument === 'guitar' || state.instrument === 'bass' || state.instrument === 'ukulele'
+                ? INSTRUMENTS[state.instrument]
+                : INSTRUMENTS.guitar;
+            document.getElementById('fretNotesModalSubtitle').textContent = `${inst.name} (${inst.tuning}) • Fret 0 = ujung senar / open string • Fret 1–22`;
+
+            const rows = getFretboardStringsOrder();
+            let html = `<table class="w-full text-left border-collapse text-xs min-w-[980px]"><thead><tr class="border-b border-slate-700 bg-slate-950/80 text-slate-300 sticky top-0">
+                <th class="py-2 px-2.5 font-extrabold">Senar</th>
+                <th class="py-2 px-2 text-center font-mono font-extrabold text-amber-300 bg-amber-500/10">F0 (Ujung)</th>`;
+            for (let f = 1; f <= 22; f++) {
+                html += `<th class="py-2 px-1.5 text-center font-mono font-bold">F${f}</th>`;
+            }
+            html += `</tr></thead><tbody>`;
+
+            rows.forEach(r => {
+                html += `<tr class="border-b border-slate-800/70">
+                    <td class="py-2 px-2.5 font-extrabold text-cyan-300 whitespace-nowrap">${r.label} <span class="text-[10px] text-slate-400 font-normal">(#${r.strIdx + 1})</span></td>`;
+                for (let f = 0; f <= 22; f++) {
+                    const midi = r.openMidi + f;
+                    const noteName = NOTE_NAMES[midi % 12];
+                    const isZero = f === 0;
+                    html += `<td class="py-1.5 px-1 text-center">
+                        <button type="button" data-modal-fret-tone="${midi}:${noteName}:${r.label}:${f}" class="w-full py-1 px-1.5 rounded-lg font-mono text-[11px] font-bold transition-all ${isZero ? 'bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40' : 'bg-slate-950 hover:bg-indigo-600 text-slate-200 hover:text-white border border-slate-800'}">${noteName}</button>
+                    </td>`;
+                }
+                html += `</tr>`;
+            });
+            html += `</tbody></table>`;
+
+            document.getElementById('fullFretNotesTableContainer').innerHTML = html;
+            document.getElementById('fretNotesModal').classList.remove('hidden');
+        }
+
+        function getFretboardStringsOrder() {
+            const inst = (state.instrument === 'guitar' || state.instrument === 'bass' || state.instrument === 'ukulele')
+                ? INSTRUMENTS[state.instrument]
+                : INSTRUMENTS.guitar;
+            return inst.openMidi
+                .map((openMidi, strIdx) => ({
+                    strIdx,
+                    label: inst.strings[strIdx],
+                    openMidi
+                }))
+                .reverse();
+        }
+
+        function updatePetikanInfoUI() {
+            const seqEl = document.getElementById('petikanSequenceText');
+            const summaryEl = document.getElementById('petikanActiveFretsSummary');
+            const undoBtn = document.getElementById('btnUndoPetikan');
+            const redoBtn = document.getElementById('btnRedoPetikan');
+
+            if (undoBtn) {
+                undoBtn.disabled = state.petikanUndoStack.length === 0;
+                undoBtn.classList.toggle('opacity-45', state.petikanUndoStack.length === 0);
+                undoBtn.classList.toggle('cursor-not-allowed', state.petikanUndoStack.length === 0);
+            }
+            if (redoBtn) {
+                redoBtn.disabled = state.petikanRedoStack.length === 0;
+                redoBtn.classList.toggle('opacity-45', state.petikanRedoStack.length === 0);
+                redoBtn.classList.toggle('cursor-not-allowed', state.petikanRedoStack.length === 0);
+            }
+
+            const inst = (state.instrument === 'guitar' || state.instrument === 'bass' || state.instrument === 'ukulele')
+                ? INSTRUMENTS[state.instrument]
+                : INSTRUMENTS.guitar;
+
+            if (summaryEl) {
+                const nStr = inst.openMidi.length;
+                const parts = [];
+                for (let s = nStr - 1; s >= 0; s--) {
+                    const fVal = state.petikanSelectedFrets[s] ?? 0;
+                    parts.push(`S${s + 1}(${inst.strings[s]}):F${fVal}`);
+                }
+                summaryEl.textContent = parts.join(' • ');
+            }
+
+            if (!seqEl) return;
+            if (!state.petikanSteps.length) {
+                seqEl.textContent = 'Belum ada pola';
+                return;
+            }
+            seqEl.textContent = state.petikanSteps
+                .map(s => `${s.note}(S${s.strIdx + 1}:F${s.fret})`)
+                .join(' → ');
+        }
+
+        function pluckStringAtCurrentFret(strIdx, explicitFret = null, pointerClientX = null) {
+            const inst = (state.instrument === 'guitar' || state.instrument === 'bass' || state.instrument === 'ukulele')
+                ? INSTRUMENTS[state.instrument]
+                : INSTRUMENTS.guitar;
+            if (strIdx < 0 || strIdx >= inst.openMidi.length) return;
+
+            pushPetikanUndoSnapshot();
+
+            const fret = explicitFret !== null ? explicitFret : (state.petikanSelectedFrets[strIdx] ?? 0);
+            state.petikanSelectedFrets[strIdx] = fret;
+
+            const midi = inst.openMidi[strIdx] + fret;
+            const note = NOTE_NAMES[midi % 12];
+            const strLabel = `Senar ${strIdx + 1} (${inst.strings[strIdx]})`;
+
+            let velocity = 0.96;
+            if (pointerClientX !== null) {
+                const padEl = document.getElementById('realGuitarStringPad');
+                if (padEl) {
+                    const rect = padEl.getBoundingClientRect();
+                    const relX = Math.max(0, Math.min(1, (pointerClientX - rect.left) / Math.max(1, rect.width)));
+                    velocity = 0.84 + relX * 0.24;
+                }
+            }
+
+            const prevMidi = state.petikanLastMidiByString[strIdx] ?? null;
+            const art = state.petikanArticulation || 'normal';
+            playTone(midi, inst.voice, 0, {
+                articulation: art,
+                prevMidi,
+                velocity
+            });
+            state.petikanLastMidiByString[strIdx] = midi;
+
+            state.petikanActiveCell = `${strIdx}:${fret}`;
+            state.petikanPluckedString = strIdx;
+            state.petikanSteps.push({ strIdx, strLabel, fret, midi, note, articulation: art });
+            if (state.petikanSteps.length > 16) state.petikanSteps.shift();
+
+            document.getElementById('petikanLastNote').textContent = note;
+            document.getElementById('petikanLastPos').textContent = `${strLabel} • ${fret === 0 ? 'Fret 0 (Ujung)' : 'Fret ' + fret}`;
+            updatePetikanInfoUI();
+            renderPetikanFretboard();
+            renderRealGuitarStringPad();
+
+            scheduledTimers.push(setTimeout(() => {
+                if (state.petikanPluckedString === strIdx) {
+                    state.petikanPluckedString = null;
+                    renderRealGuitarStringPad();
+                }
+            }, 130));
+        }
+
+        function renderRealGuitarStringPad() {
+            const pad = document.getElementById('realGuitarStringPad');
+            if (!pad) return;
+
+            const inst = (state.instrument === 'guitar' || state.instrument === 'bass' || state.instrument === 'ukulele')
+                ? INSTRUMENTS[state.instrument]
+                : INSTRUMENTS.guitar;
+
+            const rows = getFretboardStringsOrder();
+            pad.innerHTML = rows.map(r => {
+                const selectedFret = state.petikanSelectedFrets[r.strIdx] ?? 0;
+                const midi = r.openMidi + selectedFret;
+                const note = NOTE_NAMES[midi % 12];
+                const isPlucked = state.petikanPluckedString === r.strIdx;
+                const thicknessPx = Math.max(1.5, 1.5 + (inst.openMidi.length - 1 - r.strIdx) * 0.55);
+
+                return `<div data-pluck-string="${r.strIdx}" class="guitar-string-row ${isPlucked ? 'plucked bg-amber-500/10' : 'hover:bg-slate-800/60'} h-11 px-3 flex items-center justify-between gap-2 cursor-pointer">
+                    <div class="flex items-center gap-2 pointer-events-none z-10">
+                        <span class="w-6 h-6 rounded-lg bg-slate-950 border border-slate-700 flex items-center justify-center font-mono text-[11px] font-extrabold text-cyan-300">${r.label}</span>
+                        <span class="font-mono text-[11px] font-bold text-amber-300">F${selectedFret}</span>
+                    </div>
+                    <div class="flex-1 h-full flex items-center pointer-events-none">
+                        <div class="guitar-string-line w-full rounded-full ${isPlucked ? 'bg-amber-400' : 'bg-amber-200/75'}" style="height:${thicknessPx}px;"></div>
+                    </div>
+                    <span class="font-mono text-xs font-extrabold text-white bg-slate-950/90 px-2 py-0.5 rounded border border-slate-700 pointer-events-none z-10">${note}</span>
+                </div>`;
+            }).join('');
+        }
+
+        function renderPetikanFretboard() {
+            const container = document.getElementById('petikanFretboardContainer');
+            if (!container) return;
+
+            const rows = getFretboardStringsOrder();
+            const fretMarkers = new Set([3, 5, 7, 9, 12, 15, 17, 19, 21]);
+            const doubleMarkers = new Set([12]);
+
+            let headerHtml = `<div class="flex items-center mb-1.5">
+                <div class="w-14 shrink-0 text-[11px] font-bold text-slate-400">Senar</div>
+                <div class="w-12 shrink-0 text-center text-[11px] font-extrabold text-amber-300">F0</div>
+                <div class="flex items-center">`;
+            for (let f = 1; f <= 22; f++) {
+                headerHtml += `<div class="w-11 shrink-0 text-center font-mono text-[11px] font-bold ${fretMarkers.has(f) ? 'text-cyan-300' : 'text-slate-400'}">${f}</div>`;
+            }
+            headerHtml += `</div></div>`;
+
+            const bodyHtml = rows.map(r => {
+                const isActiveZero = state.petikanActiveCell === `${r.strIdx}:0`;
+                const zeroMidi = r.openMidi;
+                const zeroNote = NOTE_NAMES[zeroMidi % 12];
+
+                let rowCells = `<button type="button" data-petikan-hit="${r.strIdx}:0:${zeroMidi}" class="w-12 h-11 shrink-0 rounded-l-xl border-r-4 border-r-amber-400/80 flex flex-col items-center justify-center transition-all ${isActiveZero ? 'bg-amber-400 text-slate-950 font-extrabold shadow-md' : 'bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 border border-amber-500/35'}" title="Fret 0 (Ujung senar) • ${r.label} = ${zeroNote}">
+                    <span class="font-mono text-xs font-extrabold">${state.showNoteNames ? zeroNote : 'F0'}</span>
+                    <span class="text-[9px] opacity-80">Ujung</span>
+                </button>`;
+
+                for (let f = 1; f <= 22; f++) {
+                    const midi = r.openMidi + f;
+                    const note = NOTE_NAMES[midi % 12];
+                    const isActive = state.petikanActiveCell === `${r.strIdx}:${f}`;
+                    const hasDot = fretMarkers.has(f);
+                    rowCells += `<button type="button" data-petikan-hit="${r.strIdx}:${f}:${midi}" class="w-11 h-11 shrink-0 relative border-r border-slate-600/80 border-y border-slate-800/90 flex items-center justify-center transition-all ${isActive ? 'bg-amber-400 text-slate-950 font-extrabold z-10' : 'bg-slate-900/95 hover:bg-indigo-600/40 text-slate-200'}" title="Senar ${r.strIdx + 1} (${r.label}) Fret ${f} = ${note}">
+                        <span class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[2px] bg-slate-400/40 pointer-events-none"></span>
+                        ${hasDot && r.strIdx === 2 ? `<span class="w-2 h-2 rounded-full bg-cyan-400/30 pointer-events-none"></span>` : ''}
+                        <span class="relative z-10 font-mono text-[11px] font-bold px-1 py-0.5 rounded ${isActive ? 'bg-amber-400 text-slate-950' : (state.showNoteNames ? 'bg-slate-950/90 text-cyan-300 border border-cyan-500/30' : 'opacity-0 hover:opacity-100 bg-slate-950/85 text-amber-300')}">${note}</span>
+                    </button>`;
+                }
+
+                return `<div class="flex items-center">
+                    <div class="w-14 shrink-0 pr-2 text-right font-mono text-xs font-extrabold text-cyan-300">${r.label}</div>
+                    <div class="flex items-center rounded-xl overflow-hidden shadow-inner">${rowCells}</div>
+                </div>`;
+            }).join('');
+
+            let markerFooter = `<div class="flex items-center mt-1.5">
+                <div class="w-14 shrink-0"></div>
+                <div class="w-12 shrink-0 text-center text-[10px] text-amber-300/80 font-mono">NUT</div>
+                <div class="flex items-center">`;
+            for (let f = 1; f <= 22; f++) {
+                const lbl = doubleMarkers.has(f) ? '••' : (fretMarkers.has(f) ? '•' : '');
+                markerFooter += `<div class="w-11 shrink-0 text-center text-[10px] text-cyan-400/75 font-mono">${lbl}</div>`;
+            }
+            markerFooter += `</div></div>`;
+
+            container.innerHTML = `<div class="space-y-1">${headerHtml}${bodyHtml}${markerFooter}</div>`;
+            renderRealGuitarStringPad();
+        }
+
+        function generateVoicings(instId, rootIdx, qualityId, bassPc = null) {
+            const inst = INSTRUMENTS[instId] || INSTRUMENTS.guitar;
+
+            if (inst.type === 'piano') {
+                const q = getQuality(qualityId);
+                const baseMidi = 60 + rootIdx;
+                const notes = q.intervals.map(iv => baseMidi + iv);
+                if (bassPc !== null) {
+                    let bMidi = 48 + bassPc;
+                    while (bMidi >= notes[0]) bMidi -= 12;
+                    notes.unshift(bMidi);
+                }
+                const label = bassPc !== null
+                    ? `Piano • Bass ${NOTE_NAMES[bassPc]}`
+                    : `Piano • ${q.label}`;
+                return [{ label, notes }];
+            }
+
+            const curKey = `${rootIdx}_${qualityId}${bassPc !== null ? '_' + bassPc : ''}`;
+            const curList = CURATED[instId] && CURATED[instId][curKey];
+            const results = [];
+
+            if (Array.isArray(curList) && curList.length) {
+                curList.forEach(item => {
+                    results.push({
+                        label: item.label,
+                        frets: [...item.frets],
+                        fingers: item.fingers ? [...item.fingers] : []
+                    });
+                });
+            }
+
+            const targetPcs = new Set(getChordPcs(rootIdx, qualityId));
+            if (bassPc !== null) targetPcs.add(bassPc);
+
+            const nStr = inst.openMidi.length;
+            const preferredBassPc = bassPc !== null ? bassPc : rootIdx;
+
+            // Bentuk posisi 1 (posisi rendah / open-friendly)
+            const shapeLow = [];
+            for (let s = 0; s < nStr; s++) {
+                let chosenFret = -1;
+                const minF = (s === 0 && bassPc !== null) ? 0 : 0;
+                const maxF = (s === 0 && bassPc !== null) ? 7 : 5;
+                for (let f = minF; f <= maxF; f++) {
+                    const pc = (inst.openMidi[s] + f) % 12;
+                    if (targetPcs.has(pc)) {
+                        if (s === 0 && bassPc !== null && pc !== preferredBassPc) continue;
+                        chosenFret = f;
+                        break;
+                    }
+                }
+                if (chosenFret === -1 && s === 0 && bassPc !== null) {
+                    for (let f = 0; f <= 12; f++) {
+                        if ((inst.openMidi[s] + f) % 12 === preferredBassPc) {
+                            chosenFret = f;
+                            break;
+                        }
+                    }
+                }
+                shapeLow.push(chosenFret);
+            }
+            if (!results.some(r => JSON.stringify(r.frets) === JSON.stringify(shapeLow))) {
+                results.push({
+                    label: bassPc !== null ? `Voicing /${NOTE_NAMES[bassPc]}` : `Posisi Terbuka / Rendah`,
+                    frets: shapeLow,
+                    fingers: []
+                });
+            }
+
+            // Bentuk posisi 2 (posisi menengah / barre)
+            const shapeMid = [];
+            for (let s = 0; s < nStr; s++) {
+                let chosenFret = -1;
+                for (let f = 4; f <= 9; f++) {
+                    const pc = (inst.openMidi[s] + f) % 12;
+                    if (targetPcs.has(pc)) {
+                        if (s === 0 && bassPc !== null && pc !== preferredBassPc) continue;
+                        chosenFret = f;
+                        break;
+                    }
+                }
+                if (chosenFret === -1 && shapeLow[s] >= 0) chosenFret = shapeLow[s];
+                shapeMid.push(chosenFret);
+            }
+            if (!results.some(r => JSON.stringify(r.frets) === JSON.stringify(shapeMid))) {
+                results.push({
+                    label: 'Posisi Menengah (Fret 4–9)',
+                    frets: shapeMid,
+                    fingers: []
+                });
+            }
+
+            return results;
+        }
+
+        function createFretboardSVG(instId, frets, fingers = [], compact = false, interactive = false, bassPc = null) {
+            const inst = INSTRUMENTS[instId] || INSTRUMENTS.guitar;
+            const nStr = inst.openMidi.length;
+            const activeFrets = frets.filter(f => f > 0);
+            const minFret = activeFrets.length ? Math.min(...activeFrets) : 1;
+            const maxFret = activeFrets.length ? Math.max(...activeFrets) : 4;
+            const startFret = interactive ? 1 : (maxFret > 5 ? Math.max(1, minFret) : 1);
+            const numFrets = interactive ? 7 : Math.max(4, Math.min(6, maxFret - startFret + 1));
+
+            const w = compact ? 185 : (interactive ? 360 : 250);
+            const h = compact ? 115 : (interactive ? 195 : 145);
+            const padL = compact ? 24 : 34;
+            const padR = compact ? 12 : 18;
+            const padT = compact ? 24 : 32;
+            const padB = compact ? 14 : 20;
+
+            const boardW = w - padL - padR;
+            const boardH = h - padT - padB;
+            const strGap = nStr > 1 ? boardH / (nStr - 1) : 20;
+            const fretGap = boardW / numFrets;
+
+            let svg = `<svg viewBox="0 0 ${w} ${h}" class="w-full max-w-[${w}px] h-auto select-none overflow-visible">`;
+
+            if (startFret > 1) {
+                svg += `<text x="${padL + fretGap * 0.5}" y="${padT - 11}" text-anchor="middle" fill="#22d3ee" font-size="${compact ? 9 : 11}" font-weight="700" font-family="monospace">${startFret}fr</text>`;
+            }
+
+            for (let f = 0; f <= numFrets; f++) {
+                const x = padL + f * fretGap;
+                const isNut = f === 0 && startFret === 1;
+                svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + boardH}" stroke="${isNut ? '#f8fafc' : '#475569'}" stroke-width="${isNut ? 3.5 : 1.5}"/>`;
+            }
+
+            for (let s = 0; s < nStr; s++) {
+                const y = padT + s * strGap;
+                const strStroke = 1 + (nStr - 1 - s) * 0.28;
+                svg += `<line x1="${padL}" y1="${y}" x2="${padL + boardW}" y2="${y}" stroke="#94a3b8" stroke-width="${strStroke}"/>`;
+
+                const fVal = frets[s] ?? -1;
+                const openMidi = inst.openMidi[s];
+                const openNote = NOTE_NAMES[openMidi % 12];
+
+                if (interactive) {
+                    const isMuted = fVal === -1;
+                    svg += `<g data-builder-open="${s}" class="cursor-pointer">
+                        <rect x="2" y="${y - strGap * 0.42}" width="${padL - 5}" height="${Math.max(14, strGap * 0.84)}" rx="4" fill="${isMuted ? 'rgba(244,63,94,0.18)' : 'rgba(34,211,238,0.14)'}"/>
+                        <text x="${padL * 0.45}" y="${y + 3.5}" text-anchor="middle" fill="${isMuted ? '#fb7185' : '#67e8f9'}" font-size="10" font-weight="800" font-family="monospace">${isMuted ? '✕' : (state.showNoteNames ? openNote : 'O')}</text>
+                    </g>`;
+                } else if (fVal === -1) {
+                    svg += `<text x="${padL - 9}" y="${y + 3.5}" text-anchor="middle" fill="#fb7185" font-size="${compact ? 9 : 11}" font-weight="800">✕</text>`;
+                } else if (fVal === 0) {
+                    svg += `<circle cx="${padL - 9}" cy="${y}" r="${compact ? 4.2 : 5.5}" fill="none" stroke="#22d3ee" stroke-width="1.8"/>`;
+                    if (state.showNoteNames) {
+                        svg += `<text x="${padL - 9}" y="${y + 3}" text-anchor="middle" fill="#67e8f9" font-size="7.5" font-weight="700" font-family="monospace">${openNote}</text>`;
+                    }
+                }
+
+                for (let f = 1; f <= numFrets; f++) {
+                    const actualFret = startFret + f - 1;
+                    const cx = padL + (f - 0.5) * fretGap;
+                    const midi = openMidi + actualFret;
+                    const note = NOTE_NAMES[midi % 12];
+                    const isPressed = fVal === actualFret;
+
+                    if (interactive) {
+                        svg += `<rect x="${padL + (f - 1) * fretGap + 2}" y="${y - strGap * 0.42}" width="${Math.max(8, fretGap - 4)}" height="${Math.max(12, strGap * 0.84)}" rx="4" fill="${isPressed ? 'rgba(245,158,11,0.22)' : 'transparent'}" stroke="${isPressed ? '#f59e0b' : 'transparent'}" data-builder-fret="${s}:${actualFret}" class="cursor-pointer hover:fill-indigo-500/20"/>`;
+                    }
+
+                    if (isPressed) {
+                        const isBassHighlight = bassPc !== null && (midi % 12) === bassPc;
+                        const dotFill = isBassHighlight ? '#f59e0b' : '#6366f1';
+                        const rDot = compact ? 6.5 : 8.5;
+                        const fingerNum = fingers[s] || '';
+                        const insideText = state.showNoteNames ? note : (fingerNum > 0 ? String(fingerNum) : '');
+                        svg += `<circle cx="${cx}" cy="${y}" r="${rDot}" fill="${dotFill}" stroke="#e0e7ff" stroke-width="1.2" class="pointer-events-none"/>`;
+                        if (insideText) {
+                            svg += `<text x="${cx}" y="${y + 3}" text-anchor="middle" fill="#ffffff" font-size="${compact ? 7.5 : 8.5}" font-weight="800" font-family="monospace" class="pointer-events-none">${insideText}</text>`;
+                        }
+                    } else if (state.showNoteNames && !compact) {
+                        svg += `<text x="${cx}" y="${y + 3}" text-anchor="middle" fill="#64748b" font-size="7.5" font-family="monospace" class="pointer-events-none">${note}</text>`;
+                    }
+                }
+            }
+
+            svg += `</svg>`;
+            return svg;
+        }
+
+        function createPianoHTML(activeMidis = [], compact = false, interactive = false, bassPc = null) {
+            const startMidi = 60;
+            const totalKeys = 24;
+            const whiteNotes = [];
+            const blackNotes = [];
+
+            let whiteIndex = 0;
+            for (let i = 0; i < totalKeys; i++) {
+                const midi = startMidi + i;
+                const pc = midi % 12;
+                const isBlack = [1, 3, 6, 8, 10].includes(pc);
+                if (!isBlack) {
+                    whiteNotes.push({ midi, pc, note: NOTE_NAMES[pc], wIdx: whiteIndex });
+                    whiteIndex++;
+                } else {
+                    blackNotes.push({ midi, pc, note: NOTE_NAMES[pc], leftWhiteIdx: whiteIndex - 0.5 });
+                }
+            }
+
+            const wKeyW = compact ? 16 : (interactive ? 28 : 21);
+            const wKeyH = compact ? 66 : (interactive ? 112 : 84);
+            const bKeyW = Math.round(wKeyW * 0.62);
+            const bKeyH = Math.round(wKeyH * 0.62);
+            const totalW = whiteNotes.length * wKeyW;
+
+            const activeSet = new Set(activeMidis);
+            const activePcs = new Set(activeMidis.map(m => m % 12));
+
+            let html = `<div class="relative inline-block select-none" style="width:${totalW}px;height:${wKeyH}px;">`;
+
+            whiteNotes.forEach(k => {
+                const isOn = activeSet.has(k.midi) || (!interactive && activePcs.has(k.pc));
+                const isBass = bassPc !== null && k.pc === bassPc;
+                const bg = isOn ? (isBass ? 'bg-amber-400 text-slate-950' : 'bg-indigo-500 text-white') : 'bg-slate-100 hover:bg-indigo-100 text-slate-800';
+                const attr = interactive ? `data-builder-piano="${k.midi}"` : '';
+                html += `<button type="button" ${attr} style="left:${k.wIdx * wKeyW}px;width:${wKeyW}px;height:${wKeyH}px;" class="absolute top-0 border border-slate-700/80 rounded-b-lg flex items-end justify-center pb-1 text-[9px] font-bold transition-colors ${bg} ${interactive ? 'cursor-pointer' : 'cursor-default'}">${state.showNoteNames && !compact ? k.note : ''}</button>`;
+            });
+
+            blackNotes.forEach(k => {
+                const isOn = activeSet.has(k.midi) || (!interactive && activePcs.has(k.pc));
+                const isBass = bassPc !== null && k.pc === bassPc;
+                const bg = isOn ? (isBass ? 'bg-amber-500 text-slate-950' : 'bg-cyan-500 text-slate-950') : 'bg-slate-900 hover:bg-slate-800 text-slate-200';
+                const leftPx = Math.round(k.leftWhiteIdx * wKeyW + (wKeyW - bKeyW) / 2);
+                const attr = interactive ? `data-builder-piano="${k.midi}"` : '';
+                html += `<button type="button" ${attr} style="left:${leftPx}px;width:${bKeyW}px;height:${bKeyH}px;" class="absolute top-0 z-10 border border-slate-950 rounded-b-md flex items-end justify-center pb-1 text-[8px] font-extrabold transition-colors ${bg} ${interactive ? 'cursor-pointer' : 'cursor-default'}">${state.showNoteNames && !compact ? k.note : ''}</button>`;
+            });
+
+            html += `</div>`;
+            return html;
+        }
+
+        /* ==========================================================================
+         * 6. KATALOG, FAVORIT & KOLEKSI CHORD
+         * ========================================================================== */
+        function buildAllCatalogItems() {
+            const items = [];
+            const regularQuals = CHORD_QUALITIES.filter(x => !x.isFilterOnly);
+
+            for (let r = 0; r < 12; r++) {
+                for (const q of regularQuals) {
+                    const chordName = `${NOTE_NAMES[r]}${q.symbol}`;
+                    const fullName = `${NOTE_NAMES[r]} ${q.label}`;
+                    items.push({
+                        key: `cat_${r}_${q.id}`,
+                        rootIdx: r,
+                        quality: q,
+                        bassPc: null,
+                        isSlash: false,
+                        chordName,
+                        fullName
+                    });
+                }
+                for (const st of SLASH_TEMPLATES) {
+                    const q = getQuality(st.baseQ);
+                    const bassPc = (r + st.bassInterval) % 12;
+                    const chordName = `${NOTE_NAMES[r]}${q.symbol}/${NOTE_NAMES[bassPc]}`;
+                    const fullName = `${NOTE_NAMES[r]} ${q.label} Bass ${NOTE_NAMES[bassPc]} (${st.tag})`;
+                    items.push({
+                        key: `cat_${r}_${q.id}_b${bassPc}`,
+                        rootIdx: r,
+                        quality: q,
+                        bassPc,
+                        isSlash: true,
+                        slashTag: st.tag,
+                        chordName,
+                        fullName
+                    });
+                }
+            }
+            return items;
+        }
+
+        const ALL_CATALOG_ITEMS = buildAllCatalogItems();
+
+        function getFilteredChords() {
+            const qStr = state.searchQuery.trim().toLowerCase();
+
+            if (state.view === 'saved') {
+                return state.savedChords.filter(c => c.name.toLowerCase().includes(qStr));
+            }
+
+            if (state.view === 'favorites') {
+                const favCatalog = ALL_CATALOG_ITEMS.filter(item => state.favoriteKeys.includes(item.key));
+                return favCatalog.filter(item => {
+                    if (!qStr) return true;
+                    return item.chordName.toLowerCase().includes(qStr) || item.fullName.toLowerCase().includes(qStr);
+                });
+            }
+
+            const roots = state.rootFilter === 'all' ? [0,1,2,3,4,5,6,7,8,9,10,11] : [Number(state.rootFilter)];
+            const includeSlash = state.qualityFilter === 'all' || state.qualityFilter === 'slash' || qStr.includes('/');
+            const includeRegular = state.qualityFilter !== 'slash' && !qStr.includes('/');
+
+            return ALL_CATALOG_ITEMS.filter(item => {
+                if (!roots.includes(item.rootIdx)) return false;
+                if (item.isSlash && !includeSlash) return false;
+                if (!item.isSlash) {
+                    if (!includeRegular) return false;
+                    if (state.qualityFilter !== 'all' && item.quality.id !== state.qualityFilter) return false;
+                }
+                if (qStr && qStr !== '/') {
+                    return item.chordName.toLowerCase().includes(qStr) || item.fullName.toLowerCase().includes(qStr);
+                }
+                return true;
+            });
+        }
+
+        function renderFilters() {
+            const rootBar = document.getElementById('rootFilterBar');
+            const rootBtns = [{ val: 'all', label: 'Semua' }, ...NOTE_NAMES.map((l, i) => ({ val: String(i), label: l }))];
+            rootBar.innerHTML = rootBtns.map(b => {
+                const act = state.rootFilter === b.val;
+                return `<button type="button" data-root="${b.val}" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all border ${act ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm' : 'bg-slate-950/75 text-slate-300 border-slate-800 hover:border-slate-600'}">${b.label}</button>`;
+            }).join('');
+
+            const qBar = document.getElementById('qualityFilterBar');
+            const qBtns = [{ val: 'all', label: 'Semua' }, ...CHORD_QUALITIES.map(q => ({ val: q.id, label: q.label }))];
+            qBar.innerHTML = qBtns.map(b => {
+                const act = state.qualityFilter === b.val;
+                return `<button type="button" data-quality="${b.val}" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all border ${act ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-sm' : 'bg-slate-950/75 text-slate-300 border-slate-800 hover:border-slate-600'}">${b.label}</button>`;
+            }).join('');
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('chordGrid');
+            const inst = INSTRUMENTS[state.instrument];
+            document.getElementById('tuningBadge').textContent = inst.tuning;
+            document.getElementById('savedBadgeCount').textContent = state.savedChords.length;
+            document.getElementById('favBadgeCount').textContent = state.favoriteKeys.length;
+
+            const items = getFilteredChords();
+            document.getElementById('resultCountBadge').textContent = `${items.length} Chord`;
+
+            const lm = document.getElementById('loadMoreWrapper');
+            const visible = state.view === 'catalog' ? items.slice(0, state.displayLimit) : items;
+            lm.classList.toggle('hidden', !(state.view === 'catalog' && items.length > state.displayLimit));
+
+            if (visible.length === 0) {
+                let emptyMsg = 'Chord tidak ditemukan untuk filter atau pencarian ini.';
+                if (state.view === 'saved') emptyMsg = 'Belum ada chord tersimpan di Koleksi. Klik "+ Buat" untuk membuat chord sendiri!';
+                if (state.view === 'favorites') emptyMsg = 'Belum ada chord favorit. Ketuk ikon ★ di kartu chord mana pun untuk menandainya!';
+                grid.innerHTML = `<div class="col-span-full py-12 text-center bg-slate-900/50 border border-dashed border-slate-800 rounded-2xl px-4">
+                    <p class="text-slate-400 text-sm">${emptyMsg}</p>
+                </div>`;
+                return;
+            }
+
+            if (state.view === 'saved') {
+                grid.innerHTML = visible.map(c => {
+                    const cInst = INSTRUMENTS[c.instrument] || INSTRUMENTS.guitar;
+                    const diag = cInst.type === 'piano'
+                        ? createPianoHTML(c.pianoNotes || [], true, false)
+                        : createFretboardSVG(c.instrument, c.frets || [], [], true, false);
+                    return `
+                    <article id="card-saved-${c.id}" class="chord-card bg-slate-900/85 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <h3 class="text-xl font-extrabold text-white leading-tight truncate">${c.name}</h3>
+                                <p class="text-[11px] text-cyan-400 mt-0.5 font-medium truncate">${cInst.name}</p>
+                            </div>
+                            <button type="button" data-delete-saved="${c.id}" class="text-slate-500 hover:text-rose-400 text-xs p-1.5 rounded-lg hover:bg-rose-500/10" title="Hapus">✕</button>
+                        </div>
+                        <div class="flex items-center justify-center py-1 cursor-pointer" data-play-saved="${c.id}">${diag}</div>
+                        <button type="button" data-play-saved="${c.id}" class="w-full py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                            ▶ Bunyikan
+                        </button>
+                    </article>`;
+                }).join('');
+                return;
+            }
+
+            grid.innerHTML = visible.map(item => {
+                const voicings = generateVoicings(state.instrument, item.rootIdx, item.quality.id, item.bassPc);
+                const vIdx = (state.cardVoicingIdx[item.key] || 0) % voicings.length;
+                const v = voicings[vIdx];
+                const diag = inst.type === 'piano'
+                    ? createPianoHTML(v.notes, true, false, item.bassPc)
+                    : createFretboardSVG(state.instrument, v.frets, v.fingers, true, false, item.bassPc);
+
+                const isFav = state.favoriteKeys.includes(item.key);
+                const badgeCls = item.isSlash
+                    ? 'text-[10px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 rounded'
+                    : (item.quality.id === '5'
+                        ? 'text-[10px] font-bold text-cyan-300 bg-cyan-500/15 border border-cyan-500/30 px-1.5 py-0.5 rounded'
+                        : 'text-[10px] font-semibold text-indigo-300 bg-indigo-500/15 px-1.5 py-0.5 rounded');
+                const badgeTxt = item.isSlash ? `Slash / ${item.slashTag}` : item.quality.label;
+                const playPayload = `${item.key}|${item.rootIdx}|${item.quality.id}|${item.bassPc === null ? 'null' : item.bassPc}`;
+
+                return `
+                <article id="card-${item.key}" class="chord-card bg-slate-900/85 border ${item.isSlash ? 'border-amber-500/35' : 'border-slate-800'} rounded-2xl p-4 flex flex-col justify-between gap-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-baseline gap-1.5">
+                                <h3 class="text-2xl font-extrabold text-white tracking-tight">${item.chordName}</h3>
+                                <span class="${badgeCls}">${badgeTxt}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" data-toggle-fav="${item.key}" class="w-9 h-9 rounded-xl border flex items-center justify-center text-sm transition-all ${isFav ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-amber-300'}" title="${isFav ? 'Hapus dari Favorit' : 'Tambah ke Favorit'}">
+                                ${isFav ? '★' : '☆'}
+                            </button>
+                            <button type="button" data-play-cat="${playPayload}" class="w-9 h-9 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center justify-center shadow-lg shadow-amber-500/20 transition-all active:scale-95" title="Bunyikan ${item.chordName}">
+                                <svg class="w-4 h-4 fill-current ml-0.5 pointer-events-none" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-center py-1 min-h-[120px] cursor-pointer" data-play-cat="${playPayload}" title="Ketuk diagram untuk membunyikan">
+                        ${diag}
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
+                        <span class="text-cyan-400 font-semibold">${v.label}</span>
+                        ${voicings.length > 1 ? `
+                        <div class="flex items-center gap-1">
+                            <button type="button" data-cycle="${item.key}|${voicings.length}|-1" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center font-bold">‹</button>
+                            <span class="text-slate-400 font-mono px-1">${vIdx + 1}/${voicings.length}</span>
+                            <button type="button" data-cycle="${item.key}|${voicings.length}|1" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center font-bold">›</button>
+                        </div>` : `<span class="text-slate-500">Bentuk 1/1</span>`}
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        /* ==========================================================================
+         * 7. BUAT CHORD SENDIRI (CUSTOM CHORD BUILDER + KUNCI BALOK)
+         * ========================================================================== */
+        function syncBarreStringSelectors() {
+            const inst = INSTRUMENTS[state.instrument];
+            const startSel = document.getElementById('barreStartString');
+            const endSel = document.getElementById('barreEndString');
+            const panel = document.getElementById('barreControlsPanel');
+            if (!startSel || !endSel || !panel) return;
+
+            if (inst.type !== 'string') {
+                panel.classList.add('hidden');
+                return;
+            }
+            panel.classList.toggle('hidden', !state.barreMode);
+
+            const nStr = inst.openMidi.length;
+            if (state.barreStartStr >= nStr) state.barreStartStr = 0;
+            if (state.barreEndStr >= nStr) state.barreEndStr = nStr - 1;
+
+            const opts = inst.strings.map((lbl, idx) => `<option value="${idx}">Senar ${idx + 1} (${lbl})</option>`).join('');
+            startSel.innerHTML = opts;
+            endSel.innerHTML = opts;
+            startSel.value = String(state.barreStartStr);
+            endSel.value = String(state.barreEndStr);
+            document.getElementById('barreFretSelect').value = String(state.barreFret);
+        }
+
+        function applyBarreChord() {
+            const inst = INSTRUMENTS[state.instrument];
+            if (inst.type !== 'string') return;
+            const fret = Number(state.barreFret);
+            const sA = Math.min(state.barreStartStr, state.barreEndStr);
+            const sB = Math.max(state.barreStartStr, state.barreEndStr);
+
+            const nextFrets = [...state.builderFrets];
+            for (let s = 0; s < inst.openMidi.length; s++) {
+                if (s >= sA && s <= sB) {
+                    nextFrets[s] = fret;
+                } else if (s < sA) {
+                    nextFrets[s] = -1;
+                }
+            }
+            state.builderFrets = nextFrets;
+            renderBuilder();
+            const midis = getBuilderMidis();
+            if (midis.length) playMidisWithMode(midis, inst.voice);
+            showToast(`Kunci balok fret ${fret} (senar ${sA + 1}–${sB + 1}) diterapkan!`, '🧱');
+        }
+
+        function getBuilderMidis() {
+            const inst = INSTRUMENTS[state.instrument];
+            if (inst.type === 'piano') return [...state.builderPianoNotes];
+            return state.builderFrets.map((f, s) => f >= 0 ? inst.openMidi[s] + f : null).filter(x => x !== null);
+        }
+
+        function detectChord(midis) {
+            if (midis.length < 2) return midis.length === 1 ? NOTE_NAMES[midis[0] % 12] : '— Pilih nada —';
+            const lowestPc = Math.min(...midis) % 12;
+            const pcs = [...new Set(midis.map(m => m % 12))];
+            const regularQuals = CHORD_QUALITIES.filter(q => !q.isFilterOnly);
+            for (const r of pcs) {
+                const rel = pcs.map(p => (p - r + 12) % 12).sort((a, b) => a - b);
+                for (const q of regularQuals) {
+                    const qs = [...new Set(q.intervals.map(i => i % 12))].sort((a, b) => a - b);
+                    if (rel.length === qs.length && rel.every((v, i) => v === qs[i])) {
+                        if (r !== lowestPc) return `${NOTE_NAMES[r]}${q.symbol}/${NOTE_NAMES[lowestPc]} (Slash Chord)`;
+                        return `${NOTE_NAMES[r]}${q.symbol} (${NOTE_NAMES[r]} ${q.label})`;
+                    }
+                }
+            }
+            return `Kustom (${pcs.map(p => NOTE_NAMES[p]).join('–')})`;
+        }
+
+        function renderBuilder() {
+            const inst = INSTRUMENTS[state.instrument];
+            syncBarreStringSelectors();
+
+            document.getElementById('builderCanvas').innerHTML = inst.type === 'piano'
+                ? createPianoHTML(state.builderPianoNotes, false, true)
+                : createFretboardSVG(state.instrument, state.builderFrets, [], false, true);
+
+            const midis = getBuilderMidis();
+            document.getElementById('builderDetectedName').textContent = detectChord(midis);
+            const pcs = [...new Set(midis.map(m => NOTE_NAMES[m % 12]))];
+            document.getElementById('builderNotesBadges').innerHTML = pcs.length
+                ? pcs.map(n => `<span class="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-500/30 font-mono text-xs font-bold text-indigo-300">${n}</span>`).join('')
+                : `<span class="text-xs text-slate-500 italic">Belum ada nada</span>`;
+        }
+
+        /* ==========================================================================
+         * 8. AKUN, FAVORIT & SINKRONISASI JSONBIN
+         * ========================================================================== */
+        let pendingConfirmCb = null;
+
+        function confirmAction(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            pendingConfirmCb = onConfirm;
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+            pendingConfirmCb = null;
+        }
+
+        function showToast(msg, icon = '✅') {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            document.getElementById('toastIcon').textContent = icon;
+            t.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2600);
+        }
+
+        async function hashPassword(password) {
+            try {
+                if (window.crypto && window.crypto.subtle) {
+                    const enc = new TextEncoder().encode(password);
+                    const buf = await window.crypto.subtle.digest('SHA-256', enc);
+                    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+                }
+            } catch (e) {}
+            let h = 2166136261;
+            for (let i = 0; i < password.length; i++) {
+                h ^= password.charCodeAt(i);
+                h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+            }
+            return 'fb_' + (h >>> 0).toString(16);
+        }
+
+        function getHeaders(isWrite = false) {
+            const h = { 'X-Master-Key': JSONBIN_MASTER_KEY };
+            if (isWrite) h['Content-Type'] = 'application/json';
+            return h;
+        }
+
+        async function fetchJsonBinUsers() {
+            const res = await fetch(`${JSONBIN_ENDPOINT}/latest`, { method: 'GET', headers: getHeaders(false) });
+            if (!res.ok) throw new Error(`HTTP_${res.status}`);
+            const data = await res.json();
+            const record = data && data.record && typeof data.record === 'object' ? data.record : {};
+            const users = record.users && typeof record.users === 'object' ? record.users : {};
+            return { record, users };
+        }
+
+        async function saveJsonBinUsers(record, users) {
+            const res = await fetch(JSONBIN_ENDPOINT, {
+                method: 'PUT',
+                headers: getHeaders(true),
+                body: JSON.stringify({ ...record, users })
+            });
+            if (!res.ok) throw new Error(`HTTP_${res.status}`);
+            return await res.json();
+        }
+
+        function findUserKey(users, username) {
+            const target = username.trim().toLowerCase();
+            return Object.keys(users).find(k => k.toLowerCase() === target) || null;
+        }
+
+        function showAuthNotice(msg, isError = true) {
+            const el = document.getElementById('authNotice');
+            el.textContent = msg;
+            el.className = isError
+                ? 'px-3.5 py-2.5 rounded-xl text-xs font-semibold border bg-rose-500/15 border-rose-500/40 text-rose-200'
+                : 'px-3.5 py-2.5 rounded-xl text-xs font-semibold border bg-emerald-500/15 border-emerald-500/40 text-emerald-200';
+            el.classList.remove('hidden');
+        }
+
+        function setAuthMode(mode) {
+            state.authMode = mode;
+            document.getElementById('authNotice').classList.add('hidden');
+            const lTab = document.getElementById('authTabLogin');
+            const rTab = document.getElementById('authTabRegister');
+            const submit = document.getElementById('authSubmitBtn');
+            if (mode === 'login') {
+                lTab.className = 'py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-all';
+                rTab.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all';
+                submit.textContent = 'Masuk ke Akun';
+            } else {
+                rTab.className = 'py-2 rounded-lg text-xs font-bold bg-cyan-600 text-white transition-all';
+                lTab.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all';
+                submit.textContent = 'Daftar Akun Baru';
+            }
+        }
+
+        function openAccountModal() {
+            document.getElementById('authNotice').classList.add('hidden');
+            const loggedIn = Boolean(state.currentUser);
+            document.getElementById('accountAuthView').classList.toggle('hidden', loggedIn);
+            document.getElementById('accountProfileView').classList.toggle('hidden', !loggedIn);
+            if (loggedIn) {
+                document.getElementById('profileAvatar').textContent = state.currentUser.username.charAt(0).toUpperCase();
+                document.getElementById('profileUsername').textContent = state.currentUser.username;
+                document.getElementById('profileMeta').textContent = `${state.savedChords.length} chord • ${state.favoriteKeys.length} favorit`;
+            }
+            document.getElementById('accountModal').classList.remove('hidden');
+        }
+
+        function updateAccountUI() {
+            const dot = document.getElementById('headerAccountDot');
+            const lbl = document.getElementById('headerAccountLabel');
+            const sAvatar = document.getElementById('statusAvatar');
+            const sTitle = document.getElementById('statusTitle');
+            const sSub = document.getElementById('statusSubtitle');
+            const btnSync = document.getElementById('btnSyncNow');
+            const btnManage = document.getElementById('btnManageAccount');
+            const btnClear = document.getElementById('btnClearAllChords');
+
+            if (state.currentUser) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                lbl.textContent = state.currentUser.username;
+                sAvatar.textContent = state.currentUser.username.charAt(0).toUpperCase();
+                sTitle.textContent = `Akun: ${state.currentUser.username}`;
+                sSub.textContent = `${state.savedChords.length} chord koleksi • ${state.favoriteKeys.length} favorit`;
+                btnSync.classList.remove('hidden');
+                btnManage.textContent = 'Kelola Akun';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+                lbl.textContent = 'Masuk';
+                sAvatar.textContent = '?';
+                sTitle.textContent = 'Mode Lokal (Belum Masuk)';
+                sSub.textContent = 'Masuk agar chord favorit & koleksi tersimpan di cloud.';
+                btnSync.classList.add('hidden');
+                btnManage.textContent = 'Masuk / Daftar';
+            }
+
+            btnClear.classList.toggle('hidden', !(state.view === 'saved' && state.savedChords.length > 0));
+            document.getElementById('savedBadgeCount').textContent = state.savedChords.length;
+            document.getElementById('favBadgeCount').textContent = state.favoriteKeys.length;
+        }
+
+        async function pushUserDataToCloud() {
+            if (!state.currentUser) return false;
+            try {
+                const { record, users } = await fetchJsonBinUsers();
+                const key = findUserKey(users, state.currentUser.username) || state.currentUser.username;
+                users[key] = {
+                    username: state.currentUser.username,
+                    passwordHash: state.currentUser.passwordHash,
+                    chords: state.savedChords,
+                    favorites: state.favoriteKeys,
+                    petikan: state.savedPetikan,
+                    updatedAt: new Date().toISOString()
+                };
+                await saveJsonBinUsers(record, users);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function syncFromCloud() {
+            if (!state.currentUser) return openAccountModal();
+            try {
+                const { users } = await fetchJsonBinUsers();
+                const key = findUserKey(users, state.currentUser.username);
+                if (key && users[key]) {
+                    state.savedChords = Array.isArray(users[key].chords) ? users[key].chords : [];
+                    state.favoriteKeys = Array.isArray(users[key].favorites) ? users[key].favorites : [];
+                    if (Array.isArray(users[key].petikan)) state.savedPetikan = users[key].petikan;
+                    persistLocalData();
+                    updateAccountUI();
+                    renderGrid();
+                    renderSavedPetikanList();
+                    showToast('Data koleksi, favorit & petikan berhasil disinkronkan!', '☁️');
+                } else {
+                    showToast('Akun tidak ditemukan di cloud.', '⚠️');
+                }
+            } catch (e) {
+                showToast('Gagal sinkron ke JSONBin.', '⚠️');
+            }
+        }
+
+        async function toggleFavorite(key) {
+            const idx = state.favoriteKeys.indexOf(key);
+            let added = false;
+            if (idx >= 0) {
+                state.favoriteKeys.splice(idx, 1);
+            } else {
+                state.favoriteKeys.push(key);
+                added = true;
+            }
+            persistLocalData();
+            updateAccountUI();
+            renderGrid();
+            if (state.currentUser) {
+                await pushUserDataToCloud();
+            }
+            showToast(added ? 'Ditambahkan ke Favorit!' : 'Dihapus dari Favorit.', added ? '★' : '☆');
+        }
+
+        async function deleteAllChords() {
+            state.savedChords = [];
+            persistLocalData();
+            updateAccountUI();
+            renderGrid();
+            if (state.currentUser) {
+                const ok = await pushUserDataToCloud();
+                showToast(ok ? 'Semua chord koleksi dihapus dari cloud.' : 'Semua chord koleksi dihapus lokal.', '🗑️');
+            } else {
+                showToast('Semua chord koleksi dihapus.', '🗑️');
+            }
+        }
+
+        async function deleteSaved(id) {
+            state.savedChords = state.savedChords.filter(c => c.id !== id);
+            persistLocalData();
+            updateAccountUI();
+            renderGrid();
+            if (state.currentUser) {
+                const ok = await pushUserDataToCloud();
+                showToast(ok ? 'Chord dihapus dari cloud.' : 'Chord dihapus lokal.', '🗑️');
+            } else {
+                showToast('Chord dihapus.', '🗑️');
+            }
+        }
+
+        async function deleteAccountPermanently() {
+            if (!state.currentUser) return;
+            try {
+                const { record, users } = await fetchJsonBinUsers();
+                const key = findUserKey(users, state.currentUser.username);
+                if (key) {
+                    delete users[key];
+                    await saveJsonBinUsers(record, users);
+                }
+                state.currentUser = null;
+                state.savedChords = [];
+                state.favoriteKeys = [];
+                persistLocalData();
+                updateAccountUI();
+                renderGrid();
+                showToast('Akun berhasil dihapus permanen.', '🗑️');
+            } catch (e) {
+                showToast('Gagal menghapus akun dari JSONBin.', '⚠️');
+            }
+        }
+
+        /* ==========================================================================
+         * 9. NAVIGASI VIEW & INSTRUMEN
+         * ========================================================================== */
+        function switchView(v) {
+            state.view = v;
+            const activeCls = 'px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all bg-indigo-600 text-white shadow-sm text-center whitespace-nowrap';
+            const idleCls   = 'px-2 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all text-slate-300 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-center whitespace-nowrap';
+
+            document.getElementById('btnViewCatalog').className   = v === 'catalog' ? activeCls : idleCls;
+            document.getElementById('btnViewPetikan').className   = v === 'petikan' ? activeCls : idleCls;
+            document.getElementById('btnViewFavorites').className = (v === 'favorites' ? activeCls : idleCls) + ' flex items-center justify-center gap-1';
+            document.getElementById('btnViewSaved').className     = (v === 'saved' ? activeCls : idleCls) + ' flex items-center justify-center gap-1';
+            document.getElementById('btnViewBuilder').className   = v === 'builder' ? activeCls : idleCls;
+
+            document.getElementById('catalogSection').classList.toggle('hidden', v === 'builder' || v === 'petikan');
+            document.getElementById('petikanSection').classList.toggle('hidden', v !== 'petikan');
+            document.getElementById('builderSection').classList.toggle('hidden', v !== 'builder');
+            document.getElementById('filterControlsPanel').classList.toggle('hidden', v === 'saved' || v === 'favorites');
+            document.getElementById('accountStatusBar').classList.toggle('hidden', v !== 'saved' && v !== 'favorites');
+
+            if (v === 'builder') {
+                renderBuilder();
+            } else if (v === 'petikan') {
+                renderPetikanFretboard();
+                renderRealGuitarStringPad();
+                renderSavedPetikanList();
+                updatePetikanInfoUI();
+            } else {
+                updateAccountUI();
+                renderGrid();
+            }
+        }
+
+        function selectInstrument(instId) {
+            state.instrument = instId;
+            state.displayLimit = 24;
+            const inst = INSTRUMENTS[instId];
+            if (inst.type === 'string') {
+                state.builderFrets = inst.openMidi.map(() => 0);
+            }
+            document.querySelectorAll('.inst-tab').forEach(b => {
+                if (b.dataset.inst === instId) {
+                    b.className = 'inst-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all bg-indigo-500/20 text-indigo-300 border border-indigo-500/40';
+                } else {
+                    b.className = 'inst-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-white hover:bg-slate-800/70 border border-slate-800';
+                }
+            });
+            if (state.view === 'builder') renderBuilder();
+            else if (state.view === 'petikan') renderPetikanFretboard();
+            else renderGrid();
+        }
+
+        function updateNoteNamesButtonUI() {
+            const btn = document.getElementById('btnToggleNoteNames');
+            const lbl = document.getElementById('noteNamesLabel');
+            if (!btn || !lbl) return;
+            if (state.showNoteNames) {
+                btn.className = 'px-3 py-2 rounded-xl border text-xs font-bold transition-all bg-cyan-500/20 border-cyan-400/50 text-cyan-300 flex items-center gap-1.5';
+                lbl.textContent = 'Nama Nada: ON';
+            } else {
+                btn.className = 'px-3 py-2 rounded-xl border text-xs font-bold transition-all bg-slate-900 border-slate-700 text-slate-300 hover:text-white flex items-center gap-1.5';
+                lbl.textContent = 'Nama Nada: OFF';
+            }
+        }
+
+        /* ==========================================================================
+         * 10. INISIALISASI EVENT LISTENER
+         * ========================================================================== */
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('btnViewCatalog').addEventListener('click', () => switchView('catalog'));
+            document.getElementById('btnViewPetikan').addEventListener('click', () => switchView('petikan'));
+            document.getElementById('btnViewFavorites').addEventListener('click', () => switchView('favorites'));
+            document.getElementById('btnViewSaved').addEventListener('click', () => switchView('saved'));
+            document.getElementById('btnViewBuilder').addEventListener('click', () => switchView('builder'));
+
+            document.getElementById('btnOpenFretNotesModal').addEventListener('click', openFretNotesModal);
+            document.getElementById('btnCloseFretNotesModal').addEventListener('click', () => document.getElementById('fretNotesModal').classList.add('hidden'));
+            document.getElementById('fullFretNotesTableContainer').addEventListener('click', e => {
+                const btn = e.target.closest('[data-modal-fret-tone]');
+                if (!btn) return;
+                const [midiStr, noteName, strLbl, fretStr] = btn.dataset.modalFretTone.split(':');
+                const voice = (INSTRUMENTS[state.instrument] && INSTRUMENTS[state.instrument].type === 'string')
+                    ? INSTRUMENTS[state.instrument].voice
+                    : 'guitar';
+                playTone(Number(midiStr), voice);
+                showToast(`${strLbl} • Fret ${fretStr} = ${noteName}`, '🎵');
+            });
+
+            document.querySelectorAll('.inst-tab').forEach(btn => {
+                btn.addEventListener('click', () => selectInstrument(btn.dataset.inst));
+            });
+
+            ['strum', 'arpeggio', 'block'].forEach(mode => {
+                document.getElementById(`pm-${mode}`).addEventListener('click', () => {
+                    state.playMode = mode;
+                    ['strum', 'arpeggio', 'block'].forEach(m => {
+                        document.getElementById(`pm-${m}`).className = m === mode
+                            ? 'px-2.5 sm:px-3 py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950 transition-all'
+                            : 'px-2.5 sm:px-3 py-1.5 rounded-lg font-bold text-slate-400 hover:text-white transition-all';
+                    });
+                });
+            });
+
+            document.getElementById('btnToggleNoteNames').addEventListener('click', () => {
+                state.showNoteNames = !state.showNoteNames;
+                updateNoteNamesButtonUI();
+                if (state.view === 'builder') renderBuilder();
+                else if (state.view === 'petikan') renderPetikanFretboard();
+                else renderGrid();
+            });
+
+            document.getElementById('volumeSlider').addEventListener('input', e => {
+                state.volume = Number(e.target.value) / 100;
+            });
+
+            document.getElementById('tempoSlider').addEventListener('input', e => {
+                const mult = Number(e.target.value) / 100;
+                state.tempoMultiplier = mult;
+                document.getElementById('tempoValueLabel').textContent = `${mult.toFixed(1)}x`;
+                const petikanSlider = document.getElementById('petikanSpeedSlider');
+                const petikanLabel = document.getElementById('petikanSpeedValueLabel');
+                if (petikanSlider) petikanSlider.value = e.target.value;
+                if (petikanLabel) petikanLabel.textContent = `${mult.toFixed(1)}x`;
+            });
+
+            document.getElementById('petikanSpeedSlider').addEventListener('input', e => {
+                const mult = Number(e.target.value) / 100;
+                state.tempoMultiplier = mult;
+                document.getElementById('petikanSpeedValueLabel').textContent = `${mult.toFixed(1)}x`;
+                const headerSlider = document.getElementById('tempoSlider');
+                const headerLabel = document.getElementById('tempoValueLabel');
+                if (headerSlider) headerSlider.value = e.target.value;
+                if (headerLabel) headerLabel.textContent = `${mult.toFixed(1)}x`;
+            });
+
+            document.getElementById('btnStopAudio').addEventListener('click', stopAllAudio);
+
+            // Mode Petikan (Fretboard 0–22 + Real Guitar String Pad)
+            let lastPetikanTouchTime = 0;
+            const handlePetikanTrigger = (hitBtn, pointerClientX = null) => {
+                if (!hitBtn) return;
+                const [sStr, fStr] = hitBtn.dataset.petikanHit.split(':');
+                const strIdx = Number(sStr);
+                const fret = Number(fStr);
+                pluckStringAtCurrentFret(strIdx, fret, pointerClientX);
+            };
+
+            const petikanBox = document.getElementById('petikanFretboardContainer');
+            petikanBox.addEventListener('touchstart', e => {
+                const hitBtn = e.target.closest('[data-petikan-hit]');
+                if (!hitBtn) return;
+                lastPetikanTouchTime = Date.now();
+                const touch = e.touches[0];
+                handlePetikanTrigger(hitBtn, touch ? touch.clientX : null);
+            }, { passive: true });
+
+            petikanBox.addEventListener('click', e => {
+                if (Date.now() - lastPetikanTouchTime < 350) return;
+                const hitBtn = e.target.closest('[data-petikan-hit]');
+                if (!hitBtn) return;
+                handlePetikanTrigger(hitBtn, e.clientX || null);
+            });
+
+            // Pad Petik Senar Ala Real Guitar (Tap & Geser / Swipe Lintas Senar)
+            const stringPad = document.getElementById('realGuitarStringPad');
+            let isStrummingPad = false;
+            let lastSwipedString = null;
+
+            const pluckFromPoint = (clientX, clientY) => {
+                const target = document.elementFromPoint(clientX, clientY);
+                const row = target ? target.closest('[data-pluck-string]') : null;
+                if (!row) return;
+                const strIdx = Number(row.dataset.pluckString);
+                if (strIdx === lastSwipedString) return;
+                lastSwipedString = strIdx;
+                pluckStringAtCurrentFret(strIdx, null, clientX);
+            };
+
+            stringPad.addEventListener('pointerdown', e => {
+                isStrummingPad = true;
+                lastSwipedString = null;
+                try { stringPad.setPointerCapture(e.pointerId); } catch (err) {}
+                pluckFromPoint(e.clientX, e.clientY);
+            });
+
+            stringPad.addEventListener('pointermove', e => {
+                if (!isStrummingPad) return;
+                pluckFromPoint(e.clientX, e.clientY);
+            });
+
+            const stopPadStrum = e => {
+                isStrummingPad = false;
+                lastSwipedString = null;
+                if (e && e.pointerId !== undefined) {
+                    try { stringPad.releasePointerCapture(e.pointerId); } catch (err) {}
+                }
+            };
+            stringPad.addEventListener('pointerup', stopPadStrum);
+            stringPad.addEventListener('pointercancel', stopPadStrum);
+
+            document.getElementById('btnResetPetikanFretsZero').addEventListener('click', () => {
+                const inst = (state.instrument === 'guitar' || state.instrument === 'bass' || state.instrument === 'ukulele')
+                    ? INSTRUMENTS[state.instrument]
+                    : INSTRUMENTS.guitar;
+                state.petikanSelectedFrets = inst.openMidi.map(() => 0);
+                state.petikanActiveCell = null;
+                updatePetikanInfoUI();
+                renderPetikanFretboard();
+                showToast('Semua senar dikembalikan ke Fret 0 (Open).', '🎸');
+            });
+
+            document.getElementById('btnTogglePetikanArticulation').addEventListener('click', () => {
+                const order = ['normal', 'slide', 'legato'];
+                const labels = {
+                    normal: '🎸 Petik: Normal',
+                    slide: '↗️ Petik: Slide',
+                    legato: '🎶 Petik: Hammer/Pull'
+                };
+                const next = order[(order.indexOf(state.petikanArticulation) + 1) % order.length];
+                state.petikanArticulation = next;
+                document.getElementById('btnTogglePetikanArticulation').textContent = labels[next];
+                showToast(`Mode artikulasi petikan: ${labels[next]}`, '🎸');
+            });
+
+            document.getElementById('btnPlayPetikanSeq').addEventListener('click', playPetikanSequence);
+            document.getElementById('btnUndoPetikan').addEventListener('click', undoPetikan);
+            document.getElementById('btnRedoPetikan').addEventListener('click', redoPetikan);
+            document.getElementById('btnSavePetikan').addEventListener('click', saveCurrentPetikan);
+            document.getElementById('petikanSaveNameInput').addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    saveCurrentPetikan();
+                }
+            });
+            document.getElementById('savedPetikanList').addEventListener('click', e => {
+                const playBtn = e.target.closest('[data-play-saved-petikan]');
+                if (playBtn) {
+                    const item = state.savedPetikan.find(p => p.id === playBtn.dataset.playSavedPetikan);
+                    if (item && Array.isArray(item.steps)) {
+                        state.petikanSteps = clonePetikanSteps(item.steps);
+                        state.petikanUndoStack = [];
+                        state.petikanRedoStack = [];
+                        updatePetikanInfoUI();
+                        renderPetikanFretboard();
+                        playPetikanStepsList(item.steps);
+                    }
+                    return;
+                }
+                const loadBtn = e.target.closest('[data-load-saved-petikan]');
+                if (loadBtn) {
+                    const item = state.savedPetikan.find(p => p.id === loadBtn.dataset.loadSavedPetikan);
+                    if (item && Array.isArray(item.steps)) {
+                        pushPetikanUndoSnapshot();
+                        state.petikanSteps = clonePetikanSteps(item.steps);
+                        const last = state.petikanSteps[state.petikanSteps.length - 1];
+                        if (last) {
+                            document.getElementById('petikanLastNote').textContent = last.note;
+                            document.getElementById('petikanLastPos').textContent = `${last.strLabel} • ${last.fret === 0 ? 'Fret 0 (Ujung)' : 'Fret ' + last.fret}`;
+                        }
+                        updatePetikanInfoUI();
+                        renderPetikanFretboard();
+                        showToast(`Petikan "${item.name}" dimuat ke papan petikan.`, '🎸');
+                    }
+                    return;
+                }
+                const delBtn = e.target.closest('[data-delete-saved-petikan]');
+                if (delBtn) {
+                    deleteSavedPetikan(delBtn.dataset.deleteSavedPetikan);
+                }
+            });
+            document.getElementById('btnClearPetikan').addEventListener('click', () => {
+                stopAllAudio();
+                if (state.petikanSteps.length) {
+                    pushPetikanUndoSnapshot();
+                }
+                state.petikanSteps = [];
+                state.petikanActiveCell = null;
+                document.getElementById('petikanLastNote').textContent = '— Ketuk Fret 0–22 —';
+                document.getElementById('petikanLastPos').textContent = '—';
+                updatePetikanInfoUI();
+                renderPetikanFretboard();
+            });
+
+            const searchInp = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            searchInp.addEventListener('input', e => {
+                state.searchQuery = e.target.value;
+                clearBtn.classList.toggle('hidden', !e.target.value);
+                renderGrid();
+            });
+            clearBtn.addEventListener('click', () => {
+                searchInp.value = '';
+                state.searchQuery = '';
+                clearBtn.classList.add('hidden');
+                renderGrid();
+            });
+
+            document.getElementById('rootFilterBar').addEventListener('click', e => {
+                const btn = e.target.closest('[data-root]');
+                if (!btn) return;
+                state.rootFilter = btn.dataset.root;
+                state.displayLimit = 24;
+                renderFilters();
+                renderGrid();
+            });
+            document.getElementById('qualityFilterBar').addEventListener('click', e => {
+                const btn = e.target.closest('[data-quality]');
+                if (!btn) return;
+                state.qualityFilter = btn.dataset.quality;
+                state.displayLimit = 24;
+                renderFilters();
+                renderGrid();
+            });
+
+            document.getElementById('chordGrid').addEventListener('click', e => {
+                const favBtn = e.target.closest('[data-toggle-fav]');
+                if (favBtn) {
+                    toggleFavorite(favBtn.dataset.toggleFav);
+                    return;
+                }
+                const cycleBtn = e.target.closest('[data-cycle]');
+                if (cycleBtn) {
+                    const [key, totalStr, deltaStr] = cycleBtn.dataset.cycle.split('|');
+                    const total = Number(totalStr);
+                    const delta = Number(deltaStr);
+                    const cur = state.cardVoicingIdx[key] || 0;
+                    state.cardVoicingIdx[key] = (cur + delta + total) % total;
+                    renderGrid();
+                    return;
+                }
+                const delBtn = e.target.closest('[data-delete-saved]');
+                if (delBtn) {
+                    const id = delBtn.dataset.deleteSaved;
+                    const c = state.savedChords.find(x => x.id === id);
+                    confirmAction('Hapus Chord?', `Hapus chord "${c ? c.name : ''}" dari koleksi Anda?`, () => deleteSaved(id));
+                    return;
+                }
+                const playSaved = e.target.closest('[data-play-saved]');
+                if (playSaved) {
+                    const c = state.savedChords.find(x => x.id === playSaved.dataset.playSaved);
+                    if (!c) return;
+                    const inst = INSTRUMENTS[c.instrument] || INSTRUMENTS.guitar;
+                    const midis = inst.type === 'piano'
+                        ? (c.pianoNotes || [])
+                        : (c.frets || []).map((f, s) => f >= 0 ? inst.openMidi[s] + f : null).filter(x => x !== null);
+                    playMidisWithMode(midis, inst.voice, `card-saved-${c.id}`);
+                    return;
+                }
+                const playCat = e.target.closest('[data-play-cat]');
+                if (playCat) {
+                    const [key, rootStr, qualityId, bassStr] = playCat.dataset.playCat.split('|');
+                    const rootIdx = Number(rootStr);
+                    const bassPc = bassStr === 'null' ? null : Number(bassStr);
+                    const inst = INSTRUMENTS[state.instrument];
+                    const voicings = generateVoicings(state.instrument, rootIdx, qualityId, bassPc);
+                    const vIdx = (state.cardVoicingIdx[key] || 0) % voicings.length;
+                    const v = voicings[vIdx];
+                    const midis = inst.type === 'piano'
+                        ? v.notes
+                        : v.frets.map((f, s) => f >= 0 ? inst.openMidi[s] + f : null).filter(x => x !== null);
+                    playMidisWithMode(midis, inst.voice, `card-${key}`);
+                }
+            });
+
+            document.getElementById('btnLoadMore').addEventListener('click', () => {
+                state.displayLimit += 24;
+                renderGrid();
+            });
+
+            // Mode Kunci Balok (Barre Chord)
+            document.getElementById('btnToggleBarreMode').addEventListener('click', () => {
+                state.barreMode = !state.barreMode;
+                const btn = document.getElementById('btnToggleBarreMode');
+                if (state.barreMode) {
+                    btn.className = 'px-3 py-1.5 rounded-xl border text-xs font-bold transition-all bg-amber-500/20 text-amber-300 border-amber-400/60';
+                    btn.textContent = '🧱 Kunci Balok (Barre): ON';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-xl border text-xs font-bold transition-all bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400/60';
+                    btn.textContent = '🧱 Kunci Balok (Barre): OFF';
+                }
+                syncBarreStringSelectors();
+            });
+            document.getElementById('barreFretSelect').addEventListener('change', e => {
+                state.barreFret = Number(e.target.value);
+            });
+            document.getElementById('barreStartString').addEventListener('change', e => {
+                state.barreStartStr = Number(e.target.value);
+            });
+            document.getElementById('barreEndString').addEventListener('change', e => {
+                state.barreEndStr = Number(e.target.value);
+            });
+            document.getElementById('btnApplyBarre').addEventListener('click', applyBarreChord);
+
+            document.getElementById('builderCanvas').addEventListener('click', e => {
+                const openEl = e.target.closest('[data-builder-open]');
+                if (openEl) {
+                    const s = Number(openEl.dataset.builderOpen);
+                    state.builderFrets[s] = state.builderFrets[s] === -1 ? 0 : -1;
+                    if (state.builderFrets[s] === 0) playTone(INSTRUMENTS[state.instrument].openMidi[s], INSTRUMENTS[state.instrument].voice);
+                    renderBuilder();
+                    return;
+                }
+                const fretEl = e.target.closest('[data-builder-fret]');
+                if (fretEl) {
+                    const [sStr, fStr] = fretEl.dataset.builderFret.split(':');
+                    const s = Number(sStr), f = Number(fStr);
+                    state.builderFrets[s] = state.builderFrets[s] === f ? -1 : f;
+                    if (state.builderFrets[s] === f) playTone(INSTRUMENTS[state.instrument].openMidi[s] + f, INSTRUMENTS[state.instrument].voice);
+                    renderBuilder();
+                    return;
+                }
+                const pianoEl = e.target.closest('[data-builder-piano]');
+                if (pianoEl) {
+                    const m = Number(pianoEl.dataset.builderPiano);
+                    const idx = state.builderPianoNotes.indexOf(m);
+                    if (idx >= 0) state.builderPianoNotes.splice(idx, 1);
+                    else { state.builderPianoNotes.push(m); playTone(m, 'piano'); }
+                    state.builderPianoNotes.sort((a, b) => a - b);
+                    renderBuilder();
+                }
+            });
+
+            document.getElementById('btnClearBuilder').addEventListener('click', () => {
+                const inst = INSTRUMENTS[state.instrument];
+                if (inst.type === 'piano') state.builderPianoNotes = [];
+                else state.builderFrets = inst.openMidi.map(() => -1);
+                renderBuilder();
+            });
+            document.getElementById('btnPlayBuilder').addEventListener('click', () => {
+                const midis = getBuilderMidis();
+                if (!midis.length) return showToast('Pilih minimal 1 nada dulu!', '⚠️');
+                playMidisWithMode(midis, INSTRUMENTS[state.instrument].voice);
+            });
+            document.getElementById('btnSaveBuilder').addEventListener('click', async () => {
+                const midis = getBuilderMidis();
+                if (!midis.length) return showToast('Tidak ada nada untuk disimpan!', '⚠️');
+                const nameInp = document.getElementById('builderNameInput');
+                const name = nameInp.value.trim() || detectChord(midis);
+                state.savedChords.unshift({
+                    id: Date.now().toString(),
+                    name,
+                    instrument: state.instrument,
+                    frets: INSTRUMENTS[state.instrument].type === 'string' ? [...state.builderFrets] : null,
+                    pianoNotes: INSTRUMENTS[state.instrument].type === 'piano' ? [...state.builderPianoNotes] : null,
+                    notesText: [...new Set(midis.map(m => NOTE_NAMES[m % 12]))].join(', ')
+                });
+                persistLocalData();
+                nameInp.value = '';
+                updateAccountUI();
+                if (state.currentUser) {
+                    const ok = await pushUserDataToCloud();
+                    showToast(ok ? `"${name}" tersimpan di Akun Cloud!` : `"${name}" tersimpan lokal (cloud offline).`, ok ? '☁️' : '💾');
+                } else {
+                    showToast(`"${name}" tersimpan di Koleksi lokal!`, '💾');
+                }
+            });
+
+            document.getElementById('headerAccountBtn').addEventListener('click', openAccountModal);
+            document.getElementById('btnManageAccount').addEventListener('click', openAccountModal);
+            document.getElementById('btnCloseAccountModal').addEventListener('click', () => document.getElementById('accountModal').classList.add('hidden'));
+            document.getElementById('authTabLogin').addEventListener('click', () => setAuthMode('login'));
+            document.getElementById('authTabRegister').addEventListener('click', () => setAuthMode('register'));
+            document.getElementById('btnSyncNow').addEventListener('click', syncFromCloud);
+            document.getElementById('btnProfileSync').addEventListener('click', syncFromCloud);
+            document.getElementById('btnClearAllChords').addEventListener('click', () => {
+                confirmAction('Hapus Semua Chord?', 'Semua chord kustom di koleksi Anda akan dihapus secara permanen.', deleteAllChords);
+            });
+            document.getElementById('btnProfileLogout').addEventListener('click', () => {
+                state.currentUser = null;
+                persistLocalData();
+                updateAccountUI();
+                document.getElementById('accountModal').classList.add('hidden');
+                showToast('Berhasil keluar dari akun.', '👋');
+            });
+            document.getElementById('btnProfileDeleteChords').addEventListener('click', () => {
+                document.getElementById('accountModal').classList.add('hidden');
+                confirmAction('Hapus Semua Chord?', 'Seluruh chord kustom di akun Anda akan dihapus dari perangkat ini dan JSONBin.', deleteAllChords);
+            });
+            document.getElementById('btnProfileDeleteAccount').addEventListener('click', () => {
+                document.getElementById('accountModal').classList.add('hidden');
+                confirmAction('Hapus Akun Permanen?', 'Akun dan semua data chord Anda akan dihapus permanen dari JSONBin. Tindakan ini tidak bisa dibatalkan.', deleteAccountPermanently);
+            });
+
+            document.getElementById('authForm').addEventListener('submit', async e => {
+                e.preventDefault();
+                document.getElementById('authNotice').classList.add('hidden');
+                const username = document.getElementById('authUsername').value.trim();
+                const password = document.getElementById('authPassword').value;
+                if (!username || password.length < 4) {
+                    return showAuthNotice('Username wajib diisi & password minimal 4 karakter.');
+                }
+                const submitBtn = document.getElementById('authSubmitBtn');
+                const oldText = submitBtn.textContent;
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Menghubungkan...';
+                try {
+                    const passwordHash = await hashPassword(password);
+                    const { record, users } = await fetchJsonBinUsers();
+                    const existingKey = findUserKey(users, username);
+                    if (state.authMode === 'register') {
+                        if (existingKey) {
+                            showAuthNotice('Username sudah di pakai, harap di ganti');
+                            showToast('Username sudah di pakai, harap di ganti', '⚠️');
+                            return;
+                        }
+                        users[username] = {
+                            username,
+                            passwordHash,
+                            chords: state.savedChords,
+                            favorites: state.favoriteKeys,
+                            petikan: state.savedPetikan,
+                            updatedAt: new Date().toISOString()
+                        };
+                        await saveJsonBinUsers(record, users);
+                        state.currentUser = { username, passwordHash };
+                        persistLocalData();
+                        updateAccountUI();
+                        renderGrid();
+                        document.getElementById('accountModal').classList.add('hidden');
+                        showToast(`Akun "${username}" berhasil dibuat!`, '🎉');
+                    } else {
+                        if (!existingKey) return showAuthNotice('Username belum terdaftar. Silakan pilih Daftar Baru.');
+                        const userObj = users[existingKey];
+                        if (userObj.passwordHash !== passwordHash) return showAuthNotice('Password salah. Silakan coba lagi.');
+                        state.currentUser = { username: userObj.username, passwordHash };
+                        state.savedChords = Array.isArray(userObj.chords) ? userObj.chords : [];
+                        state.favoriteKeys = Array.isArray(userObj.favorites) ? userObj.favorites : [];
+                        if (Array.isArray(userObj.petikan)) state.savedPetikan = userObj.petikan;
+                        persistLocalData();
+                        updateAccountUI();
+                        renderGrid();
+                        document.getElementById('accountModal').classList.add('hidden');
+                        showToast(`Selamat datang kembali, ${userObj.username}!`, '✅');
+                    }
+                } catch (err) {
+                    showAuthNotice('Gagal terhubung ke JSONBin. Periksa koneksi internet Anda.');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = oldText;
+                }
+            });
+
+            document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+            document.getElementById('confirmYesBtn').addEventListener('click', () => {
+                const cb = pendingConfirmCb;
+                closeConfirmModal();
+                if (typeof cb === 'function') cb();
+            });
+
+            updateNoteNamesButtonUI();
+            renderFilters();
+            updateAccountUI();
+            renderGrid();
+        });
+    })();
+    </script>
+</body>
+</html>
